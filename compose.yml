@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres-auth-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: auth
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres-auth-db:/var/lib/postgresql
+
+volumes:
+  postgres-auth-db:
