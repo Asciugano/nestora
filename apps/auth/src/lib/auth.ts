@@ -2,6 +2,7 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@repo/auth-db";
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
@@ -29,6 +30,7 @@ export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  plugins: [jwt()],
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
