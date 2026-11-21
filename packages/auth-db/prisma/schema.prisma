@@ -84,3 +84,15 @@ enum UserRole {
   USER
   ADMIN
 }
+
+model jwks {
+  id         String    @id
+  publicKey  String
+  privateKey String
+  alg        String?
+  crv        String?
+  createdAt  DateTime
+  expiresAt  DateTime?
+
+  @@map("jwks")
+}
