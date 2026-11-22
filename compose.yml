@@ -1,5 +1,5 @@
 services:
-  postgres:
+  auth-db:
     image: postgres:latest
     container_name: postgres-auth-db
     restart: always
@@ -14,5 +14,39 @@ services:
     volumes:
       - postgres-auth-db:/var/lib/postgresql
 
+  property-db:
+    image: postgres:latest
+    container_name: postgres-property-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: property
+
+    ports:
+      - "5434:5432"
+
+    volumes:
+      - postgres-property-db:/var/lib/postgresql
+
+  storage:
+    image: rustfs/rustfs:latest
+    container_name: storage
+    restart: unless-stopped
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: admin
+      RUSTFS_SECRET_KEY: admin_pass
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - storage-data:/data
+
 volumes:
   postgres-auth-db:
+  postgres-property-db:
+  storage-data:

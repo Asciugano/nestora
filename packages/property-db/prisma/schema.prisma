@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum PropertyType {
+  HOTEL
+  APARTMENT
+  VILLA
+  BED_AND_BREAKFAST
+  HOSTEL
+  RESORT
+}
+
+enum PropertyStatus {
+  DRAFT
+  PUBLISHED
+  SUSPENDED
+  ARCHIVED
+}
+
+enum PropertyMemberRole {
+  ADMIN
+  MANAGER
+}
+
+enum AccommodationType {
+  ROOM
+  APARTMENT
+  SUITE
+  STUDIO
+  VILLA
+}
+
+enum AmenityCategory {
+  GENERAL
+  BATHROOM
+  BEDROOM
+  KITCHEN
+  ENTERTAINMENT
+  OUTDOOR
+  ACCESSIBILITY
+  SERVICES
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+// ==========================================
+// PROPERTY
+// ==========================================
+
+model Property {
+  id String @id @default(uuid()) @db.Uuid
+
+  // External identity reference
+  ownerId String @db.Uuid
+
+  name        String
+  slug        String  @unique
+  description String? @db.Text
+
+  type   PropertyType
+  status PropertyStatus @default(DRAFT)
+
+  // Address
+  address     String
+  city        String
+  region      String?
+  postalCode  String?
+  countryCode String  @db.Char(2)
+
+  latitude  Decimal? @db.Decimal(10, 7)
+  longitude Decimal? @db.Decimal(10, 7)
+
+  // Contact
+  phone   String?
+  email   String?
+  website String?
+
+  // Relations
+  members        PropertyMember[]
+  accommodations Accommodation[]
+  images         PropertyImage[]
+  amenities      Amenity[]
+  reviews        Review[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([ownerId])
+  @@index([city, countryCode])
+  @@index([status, type])
+  @@map("property")
+}
+
+// ==========================================
+// PROPERTY MEMBERS
+// ==========================================
+
+model PropertyMember {
+  id         String @id @default(uuid()) @db.Uuid
+  propertyId String @db.Uuid
+
+  // External identity reference
+  userId String @db.Uuid
+
+  role PropertyMemberRole @default(MANAGER)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([propertyId, userId])
+  @@index([userId])
+  @@map("property_member")
+}
+
+// ==========================================
+// ACCOMMODATION
+// ==========================================
+
+model Accommodation {
+  id         String @id @default(uuid()) @db.Uuid
+  propertyId String @db.Uuid
+
+  name        String
+  description String? @db.Text
+
+  type AccommodationType
+
+  // Capacity
+  maxGuests Int
+  bedrooms  Int      @default(1)
+  beds      Int      @default(1)
+  bathrooms Decimal  @default(1.0) @db.Decimal(4, 1)
+  areaSqm   Decimal? @db.Decimal(8, 2)
+
+  // Number of equivalent physical units
+  quantity Int @default(1)
+
+  isActive Boolean @default(true)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  images    AccommodationImage[]
+  amenities Amenity[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([propertyId])
+  @@index([propertyId, isActive])
+  @@index([type, isActive])
+  @@map("accommodation")
+}
+
+// ==========================================
+// PROPERTY IMAGES
+// ==========================================
+
+model PropertyImage {
+  id         String @id @default(uuid()) @db.Uuid
+  propertyId String @db.Uuid
+
+  // RustFS object reference
+  storageKey String @unique @db.VarChar(1024)
+
+  altText String? @db.VarChar(255)
+
+  contentType String
+  sizeBytes   BigInt
+
+  width  Int?
+  height Int?
+
+  isPrimary Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([propertyId, sortOrder])
+  @@map("property_image")
+}
+
+// ==========================================
+// ACCOMMODATION IMAGES
+// ==========================================
+
+model AccommodationImage {
+  id              String @id @default(uuid()) @db.Uuid
+  accommodationId String @db.Uuid
+
+  // RustFS object reference
+  storageKey String @unique @db.VarChar(1024)
+
+  altText String? @db.VarChar(255)
+
+  contentType String
+  sizeBytes   BigInt
+
+  width  Int?
+  height Int?
+
+  isPrimary Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  accommodation Accommodation @relation(fields: [accommodationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([accommodationId, sortOrder])
+  @@map("accommodation_image")
+}
+
+// ==========================================
+// AMENITIES
+// ==========================================
+
+model Amenity {
+  id String @id @default(uuid()) @db.Uuid
+
+  name     String
+  slug     String          @unique
+  category AmenityCategory
+
+  properties     Property[]
+  accommodations Accommodation[]
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([category])
+  @@map("amenity")
+}
+
+// ==========================================
+// REVIEWS
+// ==========================================
+
+model Review {
+  id         String @id @default(uuid()) @db.Uuid
+  propertyId String @db.Uuid
+
+  // External references
+  userId    String @db.Uuid
+  bookingId String @unique @db.Uuid
+
+  rating  Int
+  title   String?
+  comment String? @db.Text
+
+  status ReviewStatus @default(PENDING)
+
+  // Set after booking verification
+  verifiedAt DateTime? @db.Timestamptz(3)
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([propertyId, status, createdAt])
+  @@index([userId])
+  @@map("review")
+}

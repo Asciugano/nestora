@@ -22,7 +22,6 @@ export async function requireAuth(
       userId: session.user.id,
       sessionId: session.session.id,
       userRole: session.user.role,
-      roles: [],
     };
 
     next();

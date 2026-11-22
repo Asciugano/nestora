@@ -138,6 +138,31 @@ importers:
         specifier: ^5
         version: 5.9.3
 
+  apps/property:
+    dependencies:
+      '@repo/jwt':
+        specifier: workspace:*
+        version: link:../../packages/jwt
+      '@repo/property-db':
+        specifier: workspace:*
+        version: link:../../packages/property-db
+      express:
+        specifier: ^5.3.0
+        version: 5.3.0(supports-color@7.2.0)
+    devDependencies:
+      '@repo/types':
+        specifier: workspace:*
+        version: link:../../packages/types
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@types/express':
+        specifier: ^5.0.6
+        version: 5.0.6
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+
   packages/auth-db:
     dependencies:
       '@prisma/adapter-pg':
@@ -215,11 +240,39 @@ importers:
         specifier: ^26.6.6
         version: 26.6.6
 
+  packages/property-db:
+    dependencies:
+      '@prisma/adapter-pg':
+        specifier: ^7.10.1
+        version: 7.10.1
+      '@prisma/client':
+        specifier: ^7.10.1
+        version: 7.10.1(prisma@7.10.1(@types/node@26.6.6)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2))(typescript@7.0.2)
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      dotenv:
+        specifier: ^18.0.10
+        version: 18.0.10
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.6
+      prisma:
+        specifier: ^7.10.1
+        version: 7.10.1(@types/node@26.6.6)(@types/react-dom@19.2.5(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@7.0.2)
+
   packages/types:
     dependencies:
       '@repo/auth-db':
         specifier: workspace:*
         version: link:../auth-db
+      '@repo/property-db':
+        specifier: workspace:*
+        version: link:../property-db
       zod:
         specifier: ^4.6.7
         version: 4.6.7

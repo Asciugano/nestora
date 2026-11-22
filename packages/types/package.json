@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@repo/auth-db": "workspace:*",
+    "@repo/property-db": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {
