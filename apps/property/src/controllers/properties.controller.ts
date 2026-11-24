@@ -12,7 +12,7 @@ export async function createProperty(req: Request, res: Response) {
   if (!validation.success)
     return res
       .status(400)
-      .json({ message: "Invalid data", errors: validation.error.flatten() });
+      .json({ message: "Invalid data", errors: validation.error.issues });
 
   const { data } = validation;
 
@@ -48,7 +48,7 @@ export async function getProperties(req: Request, res: Response) {
   if (!validation.success)
     return res.status(400).json({
       message: "Invalid parameters",
-      errors: validation.error.flatten(),
+      errors: validation.error.issues,
     });
 
   const { sort, slug, search, limit, page } = validation.data;
@@ -100,7 +100,7 @@ export async function updateProperty(
   if (!params.success) {
     return res.status(400).json({
       message: "Invalid ID structure",
-      errors: params.error.flatten(),
+      errors: params.error.issues,
     });
   }
 
@@ -109,7 +109,7 @@ export async function updateProperty(
   if (!validation.success)
     return res.status(400).json({
       message: "Invalid data",
-      errors: validation.error.flatten(),
+      errors: validation.error.issues,
     });
 
   const { data } = validation;
