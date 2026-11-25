@@ -16,10 +16,5 @@ export function createStorageProvider(
         ...config.options,
         forcePathStyle: true,
       });
-
-    default: {
-      const exhaustiveCheck: never = config;
-      throw new Error(`Unsupported storage provider: ${exhaustiveCheck}`);
-    }
   }
 }

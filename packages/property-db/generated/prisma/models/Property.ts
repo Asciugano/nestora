@@ -314,7 +314,7 @@ export type PropertyWhereInput = {
   OR?: Prisma.PropertyWhereInput[]
   NOT?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
   id?: Prisma.UuidFilter<"Property"> | string
-  ownerId?: Prisma.UuidFilter<"Property"> | string
+  ownerId?: Prisma.StringFilter<"Property"> | string
   name?: Prisma.StringFilter<"Property"> | string
   slug?: Prisma.StringFilter<"Property"> | string
   description?: Prisma.StringNullableFilter<"Property"> | string | null
@@ -372,7 +372,7 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
   OR?: Prisma.PropertyWhereInput[]
   NOT?: Prisma.PropertyWhereInput | Prisma.PropertyWhereInput[]
-  ownerId?: Prisma.UuidFilter<"Property"> | string
+  ownerId?: Prisma.StringFilter<"Property"> | string
   name?: Prisma.StringFilter<"Property"> | string
   description?: Prisma.StringNullableFilter<"Property"> | string | null
   type?: Prisma.EnumPropertyTypeFilter<"Property"> | $Enums.PropertyType
@@ -428,7 +428,7 @@ export type PropertyScalarWhereWithAggregatesInput = {
   OR?: Prisma.PropertyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PropertyScalarWhereWithAggregatesInput | Prisma.PropertyScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Property"> | string
-  ownerId?: Prisma.UuidWithAggregatesFilter<"Property"> | string
+  ownerId?: Prisma.StringWithAggregatesFilter<"Property"> | string
   name?: Prisma.StringWithAggregatesFilter<"Property"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Property"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Property"> | string | null
@@ -1273,7 +1273,7 @@ export type PropertyScalarWhereInput = {
   OR?: Prisma.PropertyScalarWhereInput[]
   NOT?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[]
   id?: Prisma.UuidFilter<"Property"> | string
-  ownerId?: Prisma.UuidFilter<"Property"> | string
+  ownerId?: Prisma.StringFilter<"Property"> | string
   name?: Prisma.StringFilter<"Property"> | string
   slug?: Prisma.StringFilter<"Property"> | string
   description?: Prisma.StringNullableFilter<"Property"> | string | null

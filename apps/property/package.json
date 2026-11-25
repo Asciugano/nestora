@@ -16,6 +16,7 @@
   "dependencies": {
     "@repo/jwt": "workspace:*",
     "@repo/property-db": "workspace:*",
+    "@repo/storage": "workspace:*",
     "express": "^5.3.0"
   },
   "keywords": [],

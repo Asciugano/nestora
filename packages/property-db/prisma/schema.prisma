@@ -64,8 +64,7 @@ enum ReviewStatus {
 model Property {
   id String @id @default(uuid()) @db.Uuid
 
-  // External identity reference
-  ownerId String @db.Uuid
+  ownerId String
 
   name        String
   slug        String  @unique

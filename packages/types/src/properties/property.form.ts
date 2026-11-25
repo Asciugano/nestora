@@ -5,8 +5,9 @@ import {
   optionlFormText,
   slugSchema,
 } from "../form.common";
+import { PropertyType } from "@repo/property-db";
 
-export const propertyTypeSchema = z.enum([]);
+export const propertyTypeSchema = z.enum(PropertyType);
 
 const countryCodeSchema = z
   .string()
