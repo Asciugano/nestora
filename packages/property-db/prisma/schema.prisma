@@ -62,7 +62,7 @@ enum ReviewStatus {
 // ==========================================
 
 model Property {
-  id String @id @default(uuid()) @db.Uuid
+  id String @id @default(uuid(7)) @db.Uuid
 
   ownerId String
 
@@ -109,11 +109,11 @@ model Property {
 // ==========================================
 
 model PropertyMember {
-  id         String @id @default(uuid()) @db.Uuid
+  id         String @id @default(uuid(7)) @db.Uuid
   propertyId String @db.Uuid
 
   // External identity reference
-  userId String @db.Uuid
+  userId String
 
   role PropertyMemberRole @default(MANAGER)
 
@@ -131,7 +131,7 @@ model PropertyMember {
 // ==========================================
 
 model Accommodation {
-  id         String @id @default(uuid()) @db.Uuid
+  id         String @id @default(uuid(7)) @db.Uuid
   propertyId String @db.Uuid
 
   name        String
@@ -170,7 +170,7 @@ model Accommodation {
 // ==========================================
 
 model PropertyImage {
-  id         String @id @default(uuid()) @db.Uuid
+  id         String @id @default(uuid(7)) @db.Uuid
   propertyId String @db.Uuid
 
   // RustFS object reference
@@ -201,7 +201,7 @@ model PropertyImage {
 // ==========================================
 
 model AccommodationImage {
-  id              String @id @default(uuid()) @db.Uuid
+  id              String @id @default(uuid(7)) @db.Uuid
   accommodationId String @db.Uuid
 
   // RustFS object reference
@@ -232,7 +232,7 @@ model AccommodationImage {
 // ==========================================
 
 model Amenity {
-  id String @id @default(uuid()) @db.Uuid
+  id String @id @default(uuid(7)) @db.Uuid
 
   name     String
   slug     String          @unique
@@ -252,11 +252,11 @@ model Amenity {
 // ==========================================
 
 model Review {
-  id         String @id @default(uuid()) @db.Uuid
+  id         String @id @default(uuid(7)) @db.Uuid
   propertyId String @db.Uuid
 
   // External references
-  userId    String @db.Uuid
+  userId    String
   bookingId String @unique @db.Uuid
 
   rating  Int

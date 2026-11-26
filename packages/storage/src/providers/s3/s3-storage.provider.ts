@@ -51,11 +51,16 @@ export class S3StorageProvider implements StorageProvider {
   private getExpiration(expiresIn?: number): number {
     const expiration = expiresIn ?? this.defaultExpiration;
 
-    if (Number.isInteger(expiration) || expiration < 1 || expiration > 6048000)
+    if (
+      !Number.isInteger(expiration) ||
+      expiration < 1 ||
+      expiration > 6048000
+    ) {
       throw new StorageError(
-        "Expiration must be between 1 and 6048000 seconds",
+        "Expiration must be an integer between 1 and 6048000 seconds",
         "presign",
       );
+    }
 
     return expiration;
   }

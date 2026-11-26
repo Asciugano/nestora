@@ -255,7 +255,7 @@ export type ReviewWhereInput = {
   NOT?: Prisma.ReviewWhereInput | Prisma.ReviewWhereInput[]
   id?: Prisma.UuidFilter<"Review"> | string
   propertyId?: Prisma.UuidFilter<"Review"> | string
-  userId?: Prisma.UuidFilter<"Review"> | string
+  userId?: Prisma.StringFilter<"Review"> | string
   bookingId?: Prisma.UuidFilter<"Review"> | string
   rating?: Prisma.IntFilter<"Review"> | number
   title?: Prisma.StringNullableFilter<"Review"> | string | null
@@ -289,7 +289,7 @@ export type ReviewWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.ReviewWhereInput[]
   NOT?: Prisma.ReviewWhereInput | Prisma.ReviewWhereInput[]
   propertyId?: Prisma.UuidFilter<"Review"> | string
-  userId?: Prisma.UuidFilter<"Review"> | string
+  userId?: Prisma.StringFilter<"Review"> | string
   rating?: Prisma.IntFilter<"Review"> | number
   title?: Prisma.StringNullableFilter<"Review"> | string | null
   comment?: Prisma.StringNullableFilter<"Review"> | string | null
@@ -325,7 +325,7 @@ export type ReviewScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ReviewScalarWhereWithAggregatesInput | Prisma.ReviewScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Review"> | string
   propertyId?: Prisma.UuidWithAggregatesFilter<"Review"> | string
-  userId?: Prisma.UuidWithAggregatesFilter<"Review"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"Review"> | string
   bookingId?: Prisma.UuidWithAggregatesFilter<"Review"> | string
   rating?: Prisma.IntWithAggregatesFilter<"Review"> | number
   title?: Prisma.StringNullableWithAggregatesFilter<"Review"> | string | null
@@ -601,7 +601,7 @@ export type ReviewScalarWhereInput = {
   NOT?: Prisma.ReviewScalarWhereInput | Prisma.ReviewScalarWhereInput[]
   id?: Prisma.UuidFilter<"Review"> | string
   propertyId?: Prisma.UuidFilter<"Review"> | string
-  userId?: Prisma.UuidFilter<"Review"> | string
+  userId?: Prisma.StringFilter<"Review"> | string
   bookingId?: Prisma.UuidFilter<"Review"> | string
   rating?: Prisma.IntFilter<"Review"> | number
   title?: Prisma.StringNullableFilter<"Review"> | string | null

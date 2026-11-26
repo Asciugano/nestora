@@ -1,5 +1,6 @@
 import { Prisma, prisma } from "@repo/property-db";
 import {
+  AuthContext,
   completeImageUploadSchema,
   createImageUploadSchema,
   createPropertyDTOSchema,
@@ -19,26 +20,32 @@ import { NextFunction, Request, Response } from "express";
 import { randomUUIDv7 } from "node:crypto";
 import { storage } from "../lib/storage";
 
-async function hasPropertyAccess(propertyId: string, userId: string) {
-  const property = await prisma.property.findFirst({
-    where: {
-      id: propertyId,
-      OR: [
-        { ownerId: userId },
-        {
-          members: {
-            some: {
-              userId,
-              role: { in: ["ADMIN", "MANAGER"] },
+async function hasPropertyAccess(propertyId: string, auth: AuthContext) {
+  let property = null;
+  if (auth.userRole !== "ADMIN") {
+    property = await prisma.property.findFirst({
+      where: {
+        id: propertyId,
+        OR: [
+          { ownerId: auth.userId },
+          {
+            members: {
+              some: {
+                userId: auth.userId,
+                role: { in: ["ADMIN", "MANAGER"] },
+              },
             },
           },
-        },
-      ],
-    },
-    select: { id: true },
-  });
+        ],
+      },
+    });
+  } else {
+    property = await prisma.property.findUnique({
+      where: { id: propertyId },
+    });
+  }
 
-  return property != null;
+  return property;
 }
 
 function getKey(propertyId: string, uploadId: string, extension: string) {
@@ -226,11 +233,10 @@ export async function createImageUploadUrl(
 
     const { propertyId } = params.data;
     const { contentType, sizeBytes, altText } = body.data;
-    const userId = req.auth!.userId!;
 
-    const canAccess = await hasPropertyAccess(propertyId, userId);
+    const property = await hasPropertyAccess(propertyId, req.auth!);
 
-    if (!canAccess) {
+    if (!property) {
       return res.status(404).json({
         message: "Property not found",
       });
@@ -293,17 +299,15 @@ export async function completeImageUpload(
 
     const { propertyId, uploadId } = params.data;
     const { altText } = body.data;
-    const userId = req.auth!.userId!;
 
-    const canAccess = await hasPropertyAccess(propertyId, userId);
+    const property = await hasPropertyAccess(propertyId, req.auth!);
 
-    if (!canAccess) {
+    if (!property) {
       return res.status(404).json({
         message: "Property not found",
       });
     }
 
-    // Trova l'oggetto usando le estensioni definite nello schema.
     let metadata = null;
     let storageKey: string | null = null;
 
@@ -409,11 +413,10 @@ export async function getPropertyImages(
     }
 
     const { propertyId } = params.data;
-    const userId = req.auth!.userId!;
 
-    const canAccess = await hasPropertyAccess(propertyId, userId);
+    const property = await hasPropertyAccess(propertyId, req.auth!);
 
-    if (!canAccess) {
+    if (!property) {
       return res.status(404).json({
         message: "Property not found",
       });
@@ -457,11 +460,10 @@ export async function getPropertyImageUrl(
     }
 
     const { propertyId, imageId } = params.data;
-    const userId = req.auth!.userId!;
 
-    const canAccess = await hasPropertyAccess(propertyId, userId);
+    const property = await hasPropertyAccess(propertyId, req.auth!);
 
-    if (!canAccess) {
+    if (!property) {
       return res.status(404).json({
         message: "Property not found",
       });
@@ -517,11 +519,10 @@ export async function deletePropertyImage(
     }
 
     const { propertyId, imageId } = params.data;
-    const userId = req.auth!.userId!;
 
-    const canAccess = await hasPropertyAccess(propertyId, userId);
+    const property = await hasPropertyAccess(propertyId, req.auth!);
 
-    if (!canAccess) {
+    if (!property) {
       return res.status(404).json({
         message: "Property not found",
       });

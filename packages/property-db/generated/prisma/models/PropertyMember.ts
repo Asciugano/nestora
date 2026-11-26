@@ -179,7 +179,7 @@ export type PropertyMemberWhereInput = {
   NOT?: Prisma.PropertyMemberWhereInput | Prisma.PropertyMemberWhereInput[]
   id?: Prisma.UuidFilter<"PropertyMember"> | string
   propertyId?: Prisma.UuidFilter<"PropertyMember"> | string
-  userId?: Prisma.UuidFilter<"PropertyMember"> | string
+  userId?: Prisma.StringFilter<"PropertyMember"> | string
   role?: Prisma.EnumPropertyMemberRoleFilter<"PropertyMember"> | $Enums.PropertyMemberRole
   createdAt?: Prisma.DateTimeFilter<"PropertyMember"> | Date | string
   property?: Prisma.XOR<Prisma.PropertyScalarRelationFilter, Prisma.PropertyWhereInput>
@@ -201,7 +201,7 @@ export type PropertyMemberWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.PropertyMemberWhereInput[]
   NOT?: Prisma.PropertyMemberWhereInput | Prisma.PropertyMemberWhereInput[]
   propertyId?: Prisma.UuidFilter<"PropertyMember"> | string
-  userId?: Prisma.UuidFilter<"PropertyMember"> | string
+  userId?: Prisma.StringFilter<"PropertyMember"> | string
   role?: Prisma.EnumPropertyMemberRoleFilter<"PropertyMember"> | $Enums.PropertyMemberRole
   createdAt?: Prisma.DateTimeFilter<"PropertyMember"> | Date | string
   property?: Prisma.XOR<Prisma.PropertyScalarRelationFilter, Prisma.PropertyWhereInput>
@@ -224,7 +224,7 @@ export type PropertyMemberScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PropertyMemberScalarWhereWithAggregatesInput | Prisma.PropertyMemberScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"PropertyMember"> | string
   propertyId?: Prisma.UuidWithAggregatesFilter<"PropertyMember"> | string
-  userId?: Prisma.UuidWithAggregatesFilter<"PropertyMember"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"PropertyMember"> | string
   role?: Prisma.EnumPropertyMemberRoleWithAggregatesFilter<"PropertyMember"> | $Enums.PropertyMemberRole
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PropertyMember"> | Date | string
 }
@@ -415,7 +415,7 @@ export type PropertyMemberScalarWhereInput = {
   NOT?: Prisma.PropertyMemberScalarWhereInput | Prisma.PropertyMemberScalarWhereInput[]
   id?: Prisma.UuidFilter<"PropertyMember"> | string
   propertyId?: Prisma.UuidFilter<"PropertyMember"> | string
-  userId?: Prisma.UuidFilter<"PropertyMember"> | string
+  userId?: Prisma.StringFilter<"PropertyMember"> | string
   role?: Prisma.EnumPropertyMemberRoleFilter<"PropertyMember"> | $Enums.PropertyMemberRole
   createdAt?: Prisma.DateTimeFilter<"PropertyMember"> | Date | string
 }

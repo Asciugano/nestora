@@ -1,13 +1,8 @@
 import { z } from "zod";
 import { optionlFormText, optionalFormNumber } from "../form.common";
+import { AccommodationType } from "@repo/property-db";
 
-export const accommodationTypeSchema = z.enum([
-  "ROOM",
-  "APARTMENT",
-  "SUITE",
-  "STUDIO",
-  "VILLA",
-]);
+export const accommodationTypeSchema = z.enum(AccommodationType);
 
 export const accommodationFormSchema = z.object({
   name: z.string().trim().min(2).max(150),
