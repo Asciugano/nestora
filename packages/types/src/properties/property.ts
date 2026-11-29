@@ -15,4 +15,4 @@ export {
   AccommodationType,
   AmenityCategory,
   ReviewStatus,
-} from "@repo/property-db";
+} from "@repo/property-db/generated/enums";
