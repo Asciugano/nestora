@@ -1,0 +1,84 @@
+"use client";
+
+import { AppSidebar as SharedAppSidebar } from "@repo/ui/components/sidebar/app-sidebar";
+import { toast } from "sonner";
+
+import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import {
+  Building2,
+  CalendarDays,
+  Heart,
+  Home,
+  Plus,
+  Settings,
+} from "lucide-react";
+
+export function AppSidebar() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+
+  return (
+    <SharedAppSidebar
+      brandName="Nestora"
+      logo="/icon.png"
+      user={user}
+      isAuthPending={isPending}
+      onSignOut={async () => {
+        await authClient.signOut({
+          fetchOptions: {
+            onSuccess: () => router.push("/auth/sign-in"),
+            onError: (ctx) => toast.error(ctx.error.message),
+          },
+        });
+      }}
+      sections={{
+        Workspace: [
+          {
+            title: "Dashboard",
+            url: "/dashboard",
+            icon: Home,
+          },
+          {
+            title: "Properties",
+            url: "/dashboard/properties",
+            icon: Building2,
+          },
+          {
+            title: "Bookings",
+            url: "/dashboard/bookings",
+            icon: CalendarDays,
+          },
+        ],
+        Account: [
+          {
+            title: "Favorites",
+            url: "/dashboard/favorites",
+            icon: Heart,
+          },
+          {
+            title: "Settings",
+            url: "/dashboard/settings",
+            icon: Settings,
+          },
+        ],
+      }}
+      quickActions={[
+        {
+          title: "New property",
+          icon: Plus,
+          action: () => router.push("/dashboard/properties/new"),
+        },
+      ]}
+      navUserData={[
+        {
+          label: "Settings",
+          href: "/dashboard/settings",
+          icon: Settings,
+        },
+      ]}
+    ></SharedAppSidebar>
+  );
+}

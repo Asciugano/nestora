@@ -14,7 +14,7 @@
   "rtl": false,
   "aliases": {
     "components": "@repo/ui/components",
-    "ui": "@repo/ui/components",
+    "ui": "@repo/ui/components/ui",
     "utils": "@repo/ui/lib/utils",
     "lib": "@repo/ui/lib",
     "hooks": "@repo/ui/hooks"

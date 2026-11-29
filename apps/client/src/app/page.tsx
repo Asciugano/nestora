@@ -1,5 +1,5 @@
-import { Button } from "@repo/ui/components/button";
+import { Button } from "@repo/ui/components/ui/button";
 
 export default function Home() {
-  <Button>Test</Button>;
+  return <Button>Test</Button>;
 }
