@@ -5,14 +5,7 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
-import {
-  Building2,
-  CalendarDays,
-  Heart,
-  Home,
-  Plus,
-  Settings,
-} from "lucide-react";
+import { Building2, CalendarDays, Heart, Plus, Settings } from "lucide-react";
 
 export function AppSidebar() {
   const router = useRouter();
@@ -30,17 +23,14 @@ export function AppSidebar() {
         await authClient.signOut({
           fetchOptions: {
             onSuccess: () => router.push("/auth/sign-in"),
-            onError: (ctx) => toast.error(ctx.error.message),
+            onError: (ctx) => {
+              toast.error(ctx.error.message);
+            },
           },
         });
       }}
       sections={{
         Workspace: [
-          {
-            title: "Dashboard",
-            url: "/dashboard",
-            icon: Home,
-          },
           {
             title: "Properties",
             url: "/dashboard/properties",

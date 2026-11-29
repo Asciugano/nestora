@@ -30,7 +30,9 @@ export function AppSidebar() {
         await authClient.signOut({
           fetchOptions: {
             onSuccess: () => router.push("/auth/sign-in"),
-            onError: (ctx) => toast.error(ctx.error.message),
+            onError: (ctx) => {
+              toast.error(ctx.error.message);
+            },
           },
         });
       }}

@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import React from "react";
 
+import { NavBar } from "@/components/navbar";
+
 export const metadata: Metadata = { title: "Nestora" };
 
 export default async function PublicLayout({
@@ -10,7 +12,7 @@ export default async function PublicLayout({
 }) {
   return (
     <div>
-      {/* <NavBar /> */}
+      <NavBar />
 
       <main className="flex-1">{children}</main>
       {/* <AppFooter /> */}

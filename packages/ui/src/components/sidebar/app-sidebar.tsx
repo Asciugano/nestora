@@ -26,7 +26,6 @@ import { Suspense } from "react";
 import AvatarSkeleton from "../skeletons/avatar-skeleton";
 import NavUser from "./nav-user";
 import { User } from "@repo/types";
-import { Button } from "../ui/button";
 
 export interface SidebarNavItem {
   title: string;
