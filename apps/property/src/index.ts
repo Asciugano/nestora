@@ -4,14 +4,18 @@ import express, {
   type NextFunction,
 } from "express";
 import propertiesRoute from "./routes/properties.route";
+import { createHttpLogger, createLogger } from "@repo/logger";
 
 const PORT = process.env.PORT;
 const app = express();
 
 app.use(express.json());
 
-app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(err);
+const logger = createLogger({ service: "property-service" });
+app.use(createHttpLogger({ logger }));
+
+app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  req.log.error({ err }, "Unhandled request error");
 
   res.status(err.status || 500).json({
     message: err instanceof Error ? err.message : "Internal Server Error",
@@ -29,5 +33,5 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`property-service is running on port: ${PORT}`);
+  logger.info(`property-service is running on port: ${PORT}`);
 });

@@ -20,13 +20,12 @@ export async function requireAuth(
 
     req.auth = {
       userId: session.user.id,
-      sessionId: session.session.id,
       userRole: session.user.role,
     };
 
     next();
   } catch (err) {
-    console.log(err);
+    req.log.error(err);
     next(err);
   }
 }

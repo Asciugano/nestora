@@ -265,6 +265,7 @@ export async function createImageUploadUrl(
       },
     });
   } catch (error) {
+    req.log.error({ error });
     next(error);
   }
 }
@@ -389,6 +390,7 @@ export async function completeImageUpload(
       },
     });
   } catch (error) {
+    req.log.error({ error });
     next(error);
   }
 }
@@ -436,6 +438,7 @@ export async function getPropertyImages(
       })),
     });
   } catch (error) {
+    req.log.error({ error });
     next(error);
   }
 }
@@ -495,6 +498,7 @@ export async function getPropertyImageUrl(
       expiresIn: download.expiresIn,
     });
   } catch (error) {
+    req.log.error({ error });
     next(error);
   }
 }
@@ -560,6 +564,7 @@ export async function deletePropertyImage(
       imageId: image.id,
     });
   } catch (error) {
+    req.log.error({ error });
     next(error);
   }
 }

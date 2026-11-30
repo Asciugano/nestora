@@ -8,6 +8,7 @@ import { auth } from "./lib/auth";
 import { toNodeHandler } from "better-auth/node";
 
 import type { AuthContext } from "@repo/types";
+import { createHttpLogger, createLogger } from "@repo/logger";
 
 declare global {
   namespace Express {
@@ -27,12 +28,15 @@ app.use(
   }),
 );
 
-app.all("/api/auth/*splat", toNodeHandler(auth));
-
 app.use(express.json());
 
-app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(err);
+const logger = createLogger({ service: "auth-service" });
+app.use(createHttpLogger({ logger }));
+
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
+app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
+  req.log.error({ err }, "Unhandled request error");
 
   res.status(err.status || 500).json({
     message: err instanceof Error ? err.message : "Internal Server Error",
@@ -48,5 +52,5 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`auth-service is running on port ${PORT}`);
+  logger.info(`auth-service is running on port ${PORT}`);
 });
