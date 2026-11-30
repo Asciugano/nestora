@@ -55,4 +55,8 @@ export const auth = betterAuth({
   //     clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
   //   },
   // },
+  trustedOrigins: [
+    process.env.CLIENT_SERVICE_URL!,
+    process.env.ADMIN_SERVICE_URL!,
+  ],
 });
