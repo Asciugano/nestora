@@ -23,7 +23,7 @@ export function AppSidebar() {
   return (
     <SharedAppSidebar
       brandName="Nestora"
-      // logo="/icon.png"
+      logo="/icon.png"
       user={user}
       isAuthPending={isPending}
       onSignOut={async () => {
