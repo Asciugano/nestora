@@ -19,7 +19,6 @@ import {
 } from "../ui/sidebar";
 import AvatarSkeleton from "../skeletons/avatar-skeleton";
 import { User } from "@repo/types";
-import { Button } from "../ui/button";
 
 interface NavUserProps {
   user?: User;
@@ -30,6 +29,7 @@ interface NavUserProps {
   items?: {
     label: string;
     href?: string;
+    check?: () => boolean;
     action?: () => void | Promise<void>;
     icon: LucideIcon;
   }[];
@@ -54,6 +54,8 @@ export default function NavUser({
   const { isMobile } = useSidebar();
   if (isLoading) return <AvatarSkeleton />;
   if (!user) return null;
+
+  const visibleItems = items?.filter((item) => !item.check || item.check());
 
   return (
     <SidebarMenu>
@@ -103,7 +105,7 @@ export default function NavUser({
             <DropdownMenuSeparator />
 
             <DropdownMenuGroup>
-              {items?.map((item) => (
+              {visibleItems?.map((item) => (
                 <DropdownMenuItem
                   key={item.label}
                   onSelect={item.action}
@@ -115,10 +117,10 @@ export default function NavUser({
                       {item.label}
                     </a>
                   ) : (
-                    <Button>
+                    <div className="flex gap-2">
                       <item.icon />
                       {item.label}
-                    </Button>
+                    </div>
                   )}
                 </DropdownMenuItem>
               ))}

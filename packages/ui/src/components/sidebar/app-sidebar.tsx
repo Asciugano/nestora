@@ -53,6 +53,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   navUserData?: {
     label: string;
     href?: string;
+    check?: () => boolean;
     action?: () => void | Promise<void>;
     icon: LucideIcon;
   }[];

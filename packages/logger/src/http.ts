@@ -1,13 +1,7 @@
-import { randomUUIDv7 } from "node:crypto";
-import pinoHttp from "pino-http";
+import { randomUUID } from "node:crypto";
+import pinoHttp, { type Options } from "pino-http";
 
-import type { Logger } from "pino";
-
-export interface HttpLoggerOptions {
-  logger: Logger;
-}
-
-export function createHttpLogger({ logger }: HttpLoggerOptions) {
+export function createHttpLogger({ logger }: Options) {
   return pinoHttp({
     logger,
 
@@ -20,7 +14,7 @@ export function createHttpLogger({ logger }: HttpLoggerOptions) {
       )
         return requestId;
 
-      return randomUUIDv7();
+      return randomUUID();
     },
     customLogLevel(_req, res, err) {
       if (err || res.statusCode >= 500) return "error";

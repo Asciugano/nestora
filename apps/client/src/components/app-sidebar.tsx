@@ -5,7 +5,14 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
-import { Building2, CalendarDays, Heart, Plus, Settings } from "lucide-react";
+import {
+  Building2,
+  CalendarDays,
+  Heart,
+  LockKeyhole,
+  Plus,
+  Settings,
+} from "lucide-react";
 
 export function AppSidebar() {
   const router = useRouter();
@@ -68,7 +75,15 @@ export function AppSidebar() {
           href: "/dashboard/settings",
           icon: Settings,
         },
+        {
+          check: () => {
+            return user?.role === "ADMIN";
+          },
+          label: "Admin",
+          href: process.env.NEXT_PUBLIC_ADMIN_URL!,
+          icon: LockKeyhole,
+        },
       ]}
-    ></SharedAppSidebar>
+    />
   );
 }
