@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { optionlFormText, optionalFormNumber } from "../form.common";
-import { AccommodationType } from "@repo/property-db";
+import { AccommodationType } from "@repo/property-db/generated/enums";
 
 export const accommodationTypeSchema = z.enum(AccommodationType);
 
