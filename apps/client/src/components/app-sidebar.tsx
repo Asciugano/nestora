@@ -8,10 +8,12 @@ import { useRouter } from "next/navigation";
 import {
   Building2,
   CalendarDays,
+  Eye,
   Heart,
   LockKeyhole,
   Plus,
   Settings,
+  SquarePen,
 } from "lucide-react";
 
 export function AppSidebar() {
@@ -41,6 +43,18 @@ export function AppSidebar() {
           {
             title: "Properties",
             url: "/dashboard/properties",
+            items: [
+              {
+                title: "Manage",
+                icon: SquarePen,
+                url: "/dashboard/properties",
+              },
+              {
+                title: "View",
+                icon: Eye,
+                url: "/dashboard/properties",
+              },
+            ],
             icon: Building2,
           },
           {

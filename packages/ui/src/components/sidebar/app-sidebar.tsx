@@ -31,6 +31,7 @@ export interface SidebarNavItem {
   title: string;
   url: string;
   icon: LucideIcon;
+  items?: SidebarNavItem[];
 }
 
 export interface SidebarQuickAction {

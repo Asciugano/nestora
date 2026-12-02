@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Building2, MapPin, MoreHorizontal } from "lucide-react";
 
 import { Button } from "@repo/ui/components/ui/button";
-import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { Card, CardContent, CardHeader } from "@repo/ui/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +12,36 @@ import {
 
 import { PropertyStatusBadge } from "@/components/properties/property-status";
 import { formatPropertyType } from "@/lib/format-property";
+import { Property } from "@repo/types";
 
-export function PropertyCard({ property }: { property: any }) {
+import Image from "next/image";
+
+interface PropertyCardProps {
+  property: Property & {
+    coverImageUrl?: string;
+    coverImageAlt?: string;
+    images?: string[];
+  };
+}
+
+export function PropertyCard({ property }: PropertyCardProps) {
   return (
     <Card className="group overflow-hidden transition-shadow hover:shadow-md">
-      <div className="relative flex h-48 items-center justify-center bg-muted">
-        <Building2 className="size-12 text-muted-foreground/30" />
+      <CardHeader className="relative h-48 p-0">
+        {property.coverImageUrl ? (
+          <Image
+            src={property.coverImageUrl}
+            alt={property.coverImageAlt ?? property.name}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Building2 className="size-12 text-muted-foreground/30" />
+          </div>
+        )}
 
         <div className="absolute left-4 top-4">
           <PropertyStatusBadge status={property.status} />
@@ -46,7 +70,7 @@ export function PropertyCard({ property }: { property: any }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </div>
+      </CardHeader>
 
       <CardContent className="space-y-4 p-5">
         <div className="space-y-2">

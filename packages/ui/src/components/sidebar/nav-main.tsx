@@ -1,24 +1,29 @@
 "use client";
 
-import { LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../ui/collapsible";
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarGroupContent,
+  SidebarMenuSub,
 } from "../ui/sidebar";
+
+import { SidebarNavItem } from "./app-sidebar";
 
 export default function NavMain({
   items,
   label,
 }: {
   label: string;
-  items: {
-    title: string;
-    url: string;
-    icon: LucideIcon;
-  }[];
+  items: SidebarNavItem[];
 }) {
   return (
     <SidebarGroup>
@@ -26,14 +31,55 @@ export default function NavMain({
 
       <SidebarMenu className="gap-2">
         {items.map((item) => (
-          <SidebarMenuItem key={item.title}>
-            <SidebarMenuButton asChild>
-              <a href={item.url} className="font-medium">
-                <item.icon />
-                {item.title}
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          <>
+            {item.items && item.items.length > 0 ? (
+              <Collapsible
+                key={item.title}
+                title={item.title}
+                defaultOpen
+                className="group/collapsible"
+                asChild
+              >
+                <SidebarGroup>
+                  <SidebarGroupLabel
+                    asChild
+                    className="group/label text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  >
+                    <CollapsibleTrigger className="flex gap-2">
+                      <item.icon />
+                      {item.title}{" "}
+                      <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                    </CollapsibleTrigger>
+                  </SidebarGroupLabel>
+                  <CollapsibleContent>
+                    <SidebarGroupContent>
+                      <SidebarMenuSub>
+                        {item.items.map((item) => (
+                          <SidebarMenuItem key={item.title}>
+                            <SidebarMenuButton asChild>
+                              <a href={item.url} className="font-medium">
+                                <item.icon />
+                                {item.title}
+                              </a>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
+                        ))}
+                      </SidebarMenuSub>
+                    </SidebarGroupContent>
+                  </CollapsibleContent>
+                </SidebarGroup>
+              </Collapsible>
+            ) : (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton asChild>
+                  <a href={item.url} className="font-medium">
+                    <item.icon />
+                    {item.title}
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
+          </>
         ))}
       </SidebarMenu>
     </SidebarGroup>

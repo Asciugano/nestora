@@ -187,7 +187,7 @@ export function PropertyForm({ property }: { property?: any }) {
       </section>
 
       <div className="flex flex-col-reverse justify-between gap-3 border-t pt-6 sm:flex-row">
-        <Button asChild variant="outline">
+        <Button asChild variant="destructive">
           <Link href="/dashboard/properties">
             <ArrowLeft className="mr-2 size-4" />
             Cancel

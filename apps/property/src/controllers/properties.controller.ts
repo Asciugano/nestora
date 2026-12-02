@@ -114,6 +114,18 @@ export async function getProperties(req: Request, res: Response) {
     orderBy,
     take: limit,
     skip: (page - 1) * limit,
+    include: {
+      images: {
+        where: {
+          isPrimary: true,
+        },
+        select: {
+          id: true,
+          storageKey: true,
+          altText: true,
+        },
+      },
+    },
   });
 
   return res.json(properties);
