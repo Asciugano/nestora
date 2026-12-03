@@ -1,8 +1,14 @@
 import Link from "next/link";
-import { ArrowUpRight, Building2, MapPin, MoreHorizontal } from "lucide-react";
+import { Building2, MapPin, MoreHorizontal } from "lucide-react";
 
 import { Button } from "@repo/ui/components/ui/button";
-import { Card, CardContent, CardHeader } from "@repo/ui/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@repo/ui/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +21,7 @@ import { formatPropertyType } from "@/lib/format-property";
 import { Property } from "@repo/types";
 
 import Image from "next/image";
+import { authClient } from "@/lib/auth-client";
 
 interface PropertyCardProps {
   property: Property & {
@@ -25,9 +32,15 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
+  const { data: session } = authClient.useSession();
+  let user = null;
+  if (!session) user = null;
+
+  user = session?.user;
+
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-md">
-      <CardHeader className="relative h-48 p-0">
+    <Card className="group overflow-hidden transition-shadow hover:shadow-md relative mx-auto w-full max-w-sm pt-0">
+      <div className="absolute inset-0 aspect-video bg-black/35">
         {property.coverImageUrl ? (
           <Image
             src={property.coverImageUrl}
@@ -42,38 +55,43 @@ export function PropertyCard({ property }: PropertyCardProps) {
             <Building2 className="size-12 text-muted-foreground/30" />
           </div>
         )}
+      </div>
+      <CardHeader className="relative h-48 p-0">
+        {property.ownerId === user?.id && (
+          <div className="absolute right-3 top-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="secondary" size="icon" className="size-8">
+                  <MoreHorizontal className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
 
-        <div className="absolute left-4 top-4">
-          <PropertyStatusBadge status={property.status} />
-        </div>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link href={`/dashboard/properties/${property.id}`}>
+                    Manage property
+                  </Link>
+                </DropdownMenuItem>
 
-        <div className="absolute right-3 top-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="size-8">
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
+                <DropdownMenuItem asChild>
+                  <Link href={`/dashboard/properties/${property.id}/edit`}>
+                    Edit property
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
 
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link href={`/dashboard/properties/${property.id}`}>
-                  Manage property
-                </Link>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem asChild>
-                <Link href={`/dashboard/properties/${property.id}/edit`}>
-                  Edit property
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <CardAction>
+          <div className="absolute left-4 top-4">
+            <PropertyStatusBadge status={property.status} />
+          </div>
+        </CardAction>
       </CardHeader>
 
-      <CardContent className="space-y-4 p-5">
-        <div className="space-y-2">
+      <CardContent>
+        <div className="space-y-1.5">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {formatPropertyType(property.type)}
           </p>
@@ -90,20 +108,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
             </span>
           </div>
         </div>
-
-        <div className="flex items-center justify-between border-t pt-4">
-          <span className="text-xs text-muted-foreground">
-            Updated {new Date(property.updatedAt).toLocaleDateString("en-GB")}
-          </span>
-
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/dashboard/properties/${property.id}`}>
-              Manage
-              <ArrowUpRight className="ml-2 size-3.5" />
-            </Link>
-          </Button>
-        </div>
       </CardContent>
+      <CardFooter>
+        <Button className="w-full">Book a room</Button>
+      </CardFooter>
     </Card>
   );
 }

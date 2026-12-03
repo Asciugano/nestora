@@ -9,6 +9,8 @@ import { Input } from "@repo/ui/components/ui/input";
 import { Textarea } from "@repo/ui/components/ui/textarea";
 
 import { formatPropertyType } from "@/lib/format-property";
+import { Field } from "@repo/ui/components/ui/field";
+import { Label } from "@repo/ui/components/ui/label";
 
 const propertyTypes = [
   "HOTEL",
@@ -59,7 +61,8 @@ export function PropertyForm({ property }: { property?: any }) {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Property name">
+          <Field>
+            <Label>Property name</Label>
             <Input
               required
               value={form.name}
@@ -68,7 +71,8 @@ export function PropertyForm({ property }: { property?: any }) {
             />
           </Field>
 
-          <Field label="Property type">
+          <Field>
+            <Label>Property type</Label>
             <select
               value={form.type}
               onChange={(e) => updateField("type", e.target.value)}
@@ -83,7 +87,8 @@ export function PropertyForm({ property }: { property?: any }) {
           </Field>
         </div>
 
-        <Field label="Description">
+        <Field>
+          <Label>Description</Label>
           <Textarea
             rows={5}
             value={form.description}
@@ -103,7 +108,8 @@ export function PropertyForm({ property }: { property?: any }) {
           </p>
         </div>
 
-        <Field label="Address">
+        <Field>
+          <Label>Address</Label>
           <Input
             required
             value={form.address}
@@ -113,7 +119,8 @@ export function PropertyForm({ property }: { property?: any }) {
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="City">
+          <Field>
+            <Label>City</Label>
             <Input
               required
               value={form.city}
@@ -122,7 +129,8 @@ export function PropertyForm({ property }: { property?: any }) {
             />
           </Field>
 
-          <Field label="Region">
+          <Field>
+            <Label>Region</Label>
             <Input
               value={form.region}
               onChange={(e) => updateField("region", e.target.value)}
@@ -130,14 +138,16 @@ export function PropertyForm({ property }: { property?: any }) {
             />
           </Field>
 
-          <Field label="Postal code">
+          <Field>
+            <Label>Postal code</Label>
             <Input
               value={form.postalCode}
               onChange={(e) => updateField("postalCode", e.target.value)}
             />
           </Field>
 
-          <Field label="Country code">
+          <Field>
+            <Label>Country code</Label>
             <Input
               required
               maxLength={2}
@@ -161,14 +171,16 @@ export function PropertyForm({ property }: { property?: any }) {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Phone">
+          <Field>
+            <Label>Phone</Label>
             <Input
               value={form.phone}
               onChange={(e) => updateField("phone", e.target.value)}
             />
           </Field>
 
-          <Field label="Email">
+          <Field>
+            <Label>Email</Label>
             <Input
               type="email"
               value={form.email}
@@ -177,7 +189,8 @@ export function PropertyForm({ property }: { property?: any }) {
           </Field>
         </div>
 
-        <Field label="Website">
+        <Field>
+          <Label>Website</Label>
           <Input
             type="url"
             value={form.website}
@@ -186,7 +199,7 @@ export function PropertyForm({ property }: { property?: any }) {
         </Field>
       </section>
 
-      <div className="flex flex-col-reverse justify-between gap-3 border-t pt-6 sm:flex-row">
+      <div className="flex flex-col w-full gap-3 border-t pt-6 sm:flex-row">
         <Button asChild variant="destructive">
           <Link href="/dashboard/properties">
             <ArrowLeft className="mr-2 size-4" />
@@ -200,20 +213,5 @@ export function PropertyForm({ property }: { property?: any }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium">{label}</label>
-      {children}
-    </div>
   );
 }

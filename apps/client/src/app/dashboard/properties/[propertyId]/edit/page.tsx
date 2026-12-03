@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 
-import { PropertyForm } from "@/components/properties/new-property-form";
+import { PropertyForm } from "@/components/properties/property-form";
 import { properties } from "@/mock-data/properties";
 
 export default async function EditPropertyPage({

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-import { PropertyForm } from "@/components/properties/new-property-form";
+import { PropertyForm } from "@/components/properties/property-form";
 
 export default function NewPropertyPage() {
   return (

@@ -42,6 +42,7 @@ export function PageHeader({
           {actions &&
             actions.map((action) => (
               <Button
+                key={action.title}
                 onClick={action.action}
                 className="space-y-2 items-center justify-center gap-2"
               >

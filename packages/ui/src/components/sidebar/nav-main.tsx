@@ -31,7 +31,7 @@ export default function NavMain({
 
       <SidebarMenu className="gap-2">
         {items.map((item) => (
-          <>
+          <div key={item.url}>
             {item.items && item.items.length > 0 ? (
               <Collapsible
                 key={item.title}
@@ -79,7 +79,7 @@ export default function NavMain({
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
-          </>
+          </div>
         ))}
       </SidebarMenu>
     </SidebarGroup>
