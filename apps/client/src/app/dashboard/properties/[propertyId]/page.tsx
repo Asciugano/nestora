@@ -1,3 +1,8 @@
+import { PropertyDetails } from "@/components/properties/property-details";
+import { properties } from "@/mock-data/properties";
+
 export default function PropertyPage() {
-  return <div>PropertyPage</div>;
+  const property = properties[0];
+
+  return <PropertyDetails property={property} />;
 }

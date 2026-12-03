@@ -22,6 +22,7 @@ import { Property } from "@repo/types";
 
 import Image from "next/image";
 import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 interface PropertyCardProps {
   property: Property & {
@@ -38,8 +39,13 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   user = session?.user;
 
+  const router = useRouter();
+
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-md relative mx-auto w-full max-w-sm pt-0">
+    <Card
+      className="group overflow-hidden transition-shadow hover:shadow-md relative mx-auto w-full max-w-sm pt-0"
+      onClick={() => router.push(`/dashboard/properties/${property.id}`)}
+    >
       <div className="absolute inset-0 aspect-video bg-black/35">
         {property.coverImageUrl ? (
           <Image
@@ -91,8 +97,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
       </CardHeader>
 
       <CardContent>
-        <div className="space-y-1.5">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <div className="space-y-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground mb-3">
             {formatPropertyType(property.type)}
           </p>
 
@@ -100,7 +106,11 @@ export function PropertyCard({ property }: PropertyCardProps) {
             {property.name}
           </h3>
 
-          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <p className="text-md text-muted-foreground">
+            {property.description}
+          </p>
+
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground mt-4">
             <MapPin className="size-3.5" />
 
             <span>
