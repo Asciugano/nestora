@@ -41,8 +41,9 @@ export function ImageCarousel({
   const autoplayPlugin = useMemo(
     () =>
       Autoplay({
-        delay: 6000,
+        delay: autoplayDelay,
         stopOnMouseEnter: true,
+        stopOnInteraction: false,
       }),
     [autoplayDelay],
   );
@@ -72,8 +73,11 @@ export function ImageCarousel({
   useEffect(() => {
     if (!api) return;
 
+    setActiveIndex(api.selectedScrollSnap());
+
     const updateIndex = () => {
       setActiveIndex(api.selectedScrollSnap());
+
       showIndicatorsTemporarily();
     };
 
@@ -102,7 +106,11 @@ export function ImageCarousel({
     );
 
   return (
-    <div className="group relative h-[260px] overflow-hidden rounded-xl border bg-muted sm:h-[420px]">
+    <div
+      className="group relative h-[260px] overflow-hidden rounded-xl border bg-muted sm:h-[420px]"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <Carousel
         setApi={setApi}
         {...props}
