@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 
 import { properties } from "@/mock-data/properties";
 
-import { PropertiesHeader } from "@/components/properties/properties-header";
-import { PropertiesStats } from "@/components/properties/property-stats";
+import { PageHeader } from "@repo/ui/components/header";
 import { PropertiesFilters } from "@/components/properties/properties-filters";
 import { PropertiesList } from "@/components/properties/properties-list";
+import { Building2, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function PropertiesPage() {
   const [search, setSearch] = useState("");
@@ -29,23 +30,26 @@ export default function PropertiesPage() {
     });
   }, [search, status]);
 
+  const router = useRouter();
+
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 p-6 lg:p-10">
-      <PropertiesHeader />
-
-      <PropertiesStats properties={properties} />
+      <PageHeader
+        title="My Properties"
+        icon={Building2}
+        subtitle="View and manage your properties"
+        actions={[
+          {
+            title: "Add property",
+            icon: Plus,
+            action: () => {
+              router.push("/dashboard/properties/new");
+            },
+          },
+        ]}
+      />
 
       <section className="space-y-5">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight">
-            Your properties
-          </h2>
-
-          <p className="text-sm text-muted-foreground">
-            Manage and monitor all your accommodation listings.
-          </p>
-        </div>
-
         <PropertiesFilters
           search={search}
           status={status}
