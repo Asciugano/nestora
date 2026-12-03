@@ -31,6 +31,7 @@ import { Separator } from "@repo/ui/components/ui/separator";
 import { PropertyStatusBadge } from "@/components/properties/property-status";
 import { formatPropertyType } from "@/lib/format-property";
 import { authClient } from "@/lib/auth-client";
+import { ImageCarousel } from "@repo/ui/components/image-carousel";
 
 interface PropertyDetailsProps {
   property: Property & {
@@ -62,6 +63,14 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
 
   const canModify =
     user && (user.role === "ADMIN" || property.ownerId === user.id);
+
+  const images = [
+    ...new Set(
+      [property.coverImageUrl, ...(property.images ?? [])].filter(
+        (image): image is string => Boolean(image),
+      ),
+    ),
+  ];
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 pb-10">
@@ -107,23 +116,28 @@ export function PropertyDetails({ property }: PropertyDetailsProps) {
       </div>
 
       {/* Cover image */}
-      <div className="relative h-[260px] overflow-hidden rounded-xl border bg-muted sm:h-[360px]">
-        {property.coverImageUrl ? (
-          <Image
-            src={property.coverImageUrl}
-            alt={property.coverImageAlt ?? property.name}
-            fill
-            unoptimized
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover"
-            priority
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-muted-foreground">
-            <Building2 className="size-16 opacity-30" />
-            <p className="text-sm">No cover image available</p>
-          </div>
-        )}
+      <div className="relative h-[260px] overflow-hidden rounded-xl border bg-muted sm:h-[420px]">
+        <ImageCarousel
+          images={images}
+          alt={property.name}
+          emptyState={
+            <div className="flex flex-col items-center gap-3 text-muted-foreground">
+              <Building2 className="size-16 opacity-30" />
+              <p className="text-sm">No cover image available</p>
+            </div>
+          }
+          renderImage={(src, alt, index) => (
+            <Image
+              src={src}
+              alt={alt}
+              fill
+              unoptimized
+              priority={index === 0}
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover"
+            />
+          )}
+        />
       </div>
 
       {/* Main content */}

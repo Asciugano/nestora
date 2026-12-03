@@ -1,6 +1,12 @@
 import { Property } from "@repo/types";
 
-export const properties: Property[] = [
+type PropertyImages = Property & {
+  coverImageUrl?: string | null;
+  coverImageAlt?: string | null;
+  images?: string[];
+};
+
+export const properties: PropertyImages[] = [
   {
     id: "019a0000-0000-7000-8000-000000000001",
     ownerId: "yJ4t6XanJcTTEGXY7YUbE4PJcE9Y4XPl",
@@ -26,6 +32,14 @@ export const properties: Property[] = [
 
     createdAt: new Date(),
     updatedAt: new Date(),
+
+    coverImageUrl:
+      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+
+    images: [
+      "https://images.unsplash.com/photo-1787059717832-a8f7d527d9a5?q=80&w=1035&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+      "https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4?q=80&w=927&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+    ],
   },
   {
     id: "019a0000-0000-7000-8000-000000000002",
