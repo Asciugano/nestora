@@ -31,7 +31,6 @@ export const propertyImageParamsSchema = z.object({
 
 export const uploadImageParamsSchema = z.object({
   propertyId: z.uuidv7(),
-  uploadId: z.uuidv7(),
 });
 
 export const deleteImageParamsSchema = z.object({
@@ -41,6 +40,7 @@ export const deleteImageParamsSchema = z.object({
 
 export const completeImageUploadSchema = z.strictObject({
   altText: z.string().trim().max(255).optional(),
+  uploadId: z.uuidv7(),
 });
 
 // Tipi derivati automaticamente dagli schemi.

@@ -1,4 +1,4 @@
-(A) 2026-12-03 Implementare il sistema di scorrimento delle immagini per la property detail +nestora @features
+x 2026-12-03 2026-12-03 Implementare il sistema di scorrimento delle immagini per la property detail +nestora @features
 (A) 2026-12-03 Sistemare property card +nestora @fixes
 (A) 2026-12-03 implementare un debouncer per la ricerca +nestora @fixes
 (B) 2026-12-03 Aggiungere oauth +nestora @features

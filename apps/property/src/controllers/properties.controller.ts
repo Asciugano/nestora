@@ -19,6 +19,39 @@ import {
 import { NextFunction, Request, Response } from "express";
 import { randomUUIDv7 } from "node:crypto";
 import { storage } from "../lib/storage";
+import { processImage } from "../srvices/image/image-processor";
+
+async function serializePropertyImage(image: {
+  id: string;
+  storageKey: string;
+  altText: string | null;
+  contentType: string;
+  sizeBytes: bigint;
+  width: number | null;
+  height: number | null;
+  isPrimary: boolean;
+  sortOrder: number;
+}) {
+  const download = await storage.createDownloadUrl({
+    key: image.storageKey,
+    expiresIn: IMAGE_DOWNLOAD_URL_EXPIRATION,
+    responseContentType: image.contentType,
+    responseContentDisposition: "inline",
+  });
+
+  return {
+    id: image.id,
+    url: download.url,
+    altText: image.altText,
+    contentType: image.contentType,
+    sizeBytes: Number(image.sizeBytes),
+    width: image.width,
+    height: image.height,
+    isPrimary: image.isPrimary,
+    sortOrder: image.sortOrder,
+    expiresIn: download.expiresIn,
+  };
+}
 
 async function hasPropertyAccess(propertyId: string, auth: AuthContext) {
   let property = null;
@@ -48,8 +81,15 @@ async function hasPropertyAccess(propertyId: string, auth: AuthContext) {
   return property;
 }
 
-function getKey(propertyId: string, uploadId: string, extension: string) {
-  return `properties/${propertyId}/images/${uploadId}.${extension}`;
+function getStagingKey(
+  propertyId: string,
+  uploadId: string,
+  extension: string,
+) {
+  return `properties/${propertyId}/images/staging/${uploadId}.${extension}`;
+}
+function getFinalKey(propertyId: string, uploadId: string) {
+  return `properties/${propertyId}/images/${uploadId}.webp`;
 }
 
 export async function createProperty(req: Request, res: Response) {
@@ -72,151 +112,266 @@ export async function createProperty(req: Request, res: Response) {
 }
 
 export async function getUserProperties(
-  req: Request<{ id?: string }>,
+  req: Request,
   res: Response,
+  next: NextFunction,
 ) {
-  const ownerId = req.params.id || req.auth?.userId || "";
-  const properties = await prisma.property.findMany({
-    where: {
-      ownerId: ownerId,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-
-  return res.json(properties);
-}
-
-export async function getProperties(req: Request, res: Response) {
-  const validation = getPropertiesQuerySchema.safeParse(req.query);
-  if (!validation.success)
-    return res.status(400).json({
-      message: "Invalid parameters",
-      errors: validation.error.issues,
+  try {
+    const properties = await prisma.property.findMany({
+      where: {
+        OR: [
+          { ownerId: req.auth!.userId },
+          {
+            members: {
+              some: {
+                userId: req.auth!.userId,
+                role: { in: ["ADMIN", "MANAGER"] },
+              },
+            },
+          },
+        ],
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
     });
 
-  const { sort, slug, search, limit, page } = validation.data;
+    return res.json({ properties });
+  } catch (error) {
+    req.log.error({ error });
+    next(error);
+  }
+}
 
-  const orderBy: Prisma.PropertyOrderByWithRelationInput = {
-    createdAt: sort === "oldest" ? "asc" : "desc",
-  };
+export async function getProperties(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const validation = getPropertiesQuerySchema.safeParse(req.query);
 
-  const properties = await prisma.property.findMany({
-    where: {
+    if (!validation.success) {
+      return res.status(400).json({
+        message: "Invalid parameters",
+        errors: validation.error.issues,
+      });
+    }
+
+    const { sort, slug, search, limit, page } = validation.data;
+
+    const where: Prisma.PropertyWhereInput = {
       status: "PUBLISHED",
-      slug: slug as string,
-      name: {
-        contains: search as string,
-        mode: "insensitive",
-      },
-    },
-    orderBy,
-    take: limit,
-    skip: (page - 1) * limit,
-    include: {
-      images: {
-        where: {
-          isPrimary: true,
+      ...(slug && { slug }),
+      ...(search && {
+        name: {
+          contains: search,
+          mode: "insensitive",
         },
-        select: {
-          id: true,
-          storageKey: true,
-          altText: true,
-        },
-      },
-    },
-  });
+      }),
+    };
 
-  return res.json(properties);
+    const [properties, total] = await prisma.$transaction([
+      prisma.property.findMany({
+        where,
+        orderBy: {
+          createdAt: sort === "oldest" ? "asc" : "desc",
+        },
+        take: limit,
+        skip: (page - 1) * limit,
+        include: {
+          images: {
+            where: { isPrimary: true },
+            select: {
+              id: true,
+              storageKey: true,
+              altText: true,
+              contentType: true,
+              sizeBytes: true,
+              width: true,
+              height: true,
+              isPrimary: true,
+              sortOrder: true,
+            },
+          },
+        },
+      }),
+      prisma.property.count({ where }),
+    ]);
+
+    const data = await Promise.all(
+      properties.map(async (property) => ({
+        ...property,
+        images: await Promise.all(property.images.map(serializePropertyImage)),
+      })),
+    );
+
+    return res.json({
+      data,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    });
+  } catch (error) {
+    req.log.error({ error });
+    next(error);
+  }
 }
 
 export async function getPropertyById(
   req: Request<{ id: string }>,
   res: Response,
+  next: NextFunction,
 ) {
-  const property = await prisma.property.findUnique({
-    where: {
-      id: req.params.id,
-    },
-  });
+  try {
+    const params = propertyIdParamsSchema.safeParse(req.params);
 
-  if (!property)
-    return res
-      .status(404)
-      .json({ message: "Unable to the requested property" });
+    if (!params.success) {
+      return res.status(400).json({
+        message: "Invalid property ID",
+        errors: params.error.issues,
+      });
+    }
 
-  return res.json(property);
+    const property = await hasPropertyAccess(params.data.id, req.auth!);
+
+    if (!property) {
+      return res.status(404).json({
+        message: "Property not found",
+      });
+    }
+
+    return res.json({ property });
+  } catch (error) {
+    req.log.error({ error });
+    next(error);
+  }
 }
 
 export async function updateProperty(
   req: Request<{ id: string }>,
   res: Response,
+  next: NextFunction,
 ) {
-  const params = propertyIdParamsSchema.safeParse(req.params);
-  if (!params.success) {
-    return res.status(400).json({
-      message: "Invalid ID structure",
-      errors: params.error.issues,
+  try {
+    const params = propertyIdParamsSchema.safeParse(req.params);
+
+    if (!params.success) {
+      return res.status(400).json({
+        message: "Invalid property ID",
+        errors: params.error.issues,
+      });
+    }
+
+    const validation = updatePropertyDTOSchema.safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        message: "Invalid data",
+        errors: validation.error.issues,
+      });
+    }
+
+    const property = await hasPropertyAccess(params.data.id, req.auth!);
+
+    if (!property) {
+      return res.status(404).json({
+        message: "Property not found",
+      });
+    }
+
+    const updated = await prisma.property.update({
+      where: {
+        id: property.id,
+      },
+      data: validation.data,
     });
+
+    return res.json({
+      property: updated,
+    });
+  } catch (error) {
+    req.log.error({ error });
+    next(error);
   }
-
-  const validation = updatePropertyDTOSchema.safeParse(req.body);
-
-  if (!validation.success)
-    return res.status(400).json({
-      message: "Invalid data",
-      errors: validation.error.issues,
-    });
-
-  const { data } = validation;
-
-  const updated = await prisma.property.updateMany({
-    where: {
-      id: req.params.id,
-      ownerId: req.auth?.userId,
-    },
-    data: {
-      ...data,
-      status: "ARCHIVED",
-    },
-  });
-
-  if (updated.count === 0)
-    return res.status(404).json({
-      message: "Structure not found",
-    });
-
-  return res.json(updated);
 }
 
 export async function deleteProperty(
   req: Request<{ id: string }>,
   res: Response,
+  next: NextFunction,
 ) {
-  const property = await prisma.property.findUnique({
-    where: {
-      id: req.params.id,
-    },
-  });
+  try {
+    const params = propertyIdParamsSchema.safeParse(req.params);
 
-  if (!property)
-    return res
-      .status(404)
-      .json({ message: "Unable to find the requested property" });
+    if (!params.success) {
+      return res.status(400).json({
+        message: "Invalid property ID",
+        errors: params.error.issues,
+      });
+    }
 
-  if (property.ownerId !== req.auth?.userId)
-    return res
-      .status(403)
-      .json({ message: "Only the owner can delete the property" });
+    const property = await prisma.property.findUnique({
+      where: { id: params.data.id },
+      select: {
+        id: true,
+        ownerId: true,
+      },
+    });
 
-  await prisma.property.delete({
-    where: {
-      id: property.id,
-    },
-  });
+    if (!property) {
+      return res.status(404).json({
+        message: "Property not found",
+      });
+    }
 
-  return res.status(204).send();
+    const isOwner = property.ownerId === req.auth!.userId;
+    const isAdmin = req.auth!.userRole === "ADMIN";
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({
+        message: "You cannot delete this property",
+      });
+    }
+
+    const images = await prisma.propertyImage.findMany({
+      where: {
+        propertyId: property.id,
+      },
+      select: {
+        storageKey: true,
+      },
+    });
+
+    await prisma.property.delete({
+      where: { id: property.id },
+    });
+
+    try {
+      const result = await storage.deleteMany(
+        images.map((image) => image.storageKey),
+      );
+
+      if (result.failed.length > 0)
+        req.log.error(
+          { failed: result.failed },
+          "Some property images could not be deleted",
+        );
+    } catch (err) {
+      req.log.error(
+        { err, propertyId: property.id },
+        "Failed to delete property images from storage",
+      );
+    }
+
+    return res.status(204).send();
+  } catch (error) {
+    req.log.error({ error });
+    next(error);
+  }
 }
 
 export async function createImageUploadUrl(
@@ -257,7 +412,7 @@ export async function createImageUploadUrl(
     const uploadId = randomUUIDv7();
     const extension = IMAGE_EXTENSIONS[contentType];
 
-    const key = getKey(propertyId, uploadId, extension);
+    const key = getStagingKey(propertyId, uploadId, extension);
 
     const upload = await storage.createUploadUrl({
       key,
@@ -310,8 +465,8 @@ export async function completeImageUpload(
       });
     }
 
-    const { propertyId, uploadId } = params.data;
-    const { altText } = body.data;
+    const { propertyId } = params.data;
+    const { altText, uploadId } = body.data;
 
     const property = await hasPropertyAccess(propertyId, req.auth!);
 
@@ -321,34 +476,51 @@ export async function completeImageUpload(
       });
     }
 
-    let metadata = null;
-    let storageKey: string | null = null;
+    // -------------------------------------------------------------------------
+    // 1. Recupera l'immagine originale
+    // -------------------------------------------------------------------------
 
-    for (const extension of Object.values(IMAGE_EXTENSIONS)) {
-      const key = getKey(propertyId, uploadId, extension);
+    let metadata = null;
+    let stagingKey: string | null = null;
+    let expectedContentType: string | null = null;
+
+    for (const [contentType, extension] of Object.entries(IMAGE_EXTENSIONS)) {
+      const key = getStagingKey(propertyId, uploadId, extension);
 
       const result = await storage.getMetadata(key);
 
       if (result) {
         metadata = result;
-        storageKey = key;
+        stagingKey = key;
+        expectedContentType = contentType;
         break;
       }
     }
 
-    if (!metadata || !storageKey) {
+    if (!metadata || !stagingKey) {
       return res.status(404).json({
         message: "Uploaded image not found",
       });
     }
+    if (!expectedContentType || metadata.contentType !== expectedContentType) {
+      await storage.delete(stagingKey).catch((err) => {
+        req.log.warn(
+          { err, stagingKey },
+          "Failed to delete invalid stagin image",
+        );
+      });
 
-    // Verifica il MIME type restituito dallo storage.
+      return res.status(400).json({
+        message: "Image content type does not match the uploaded file",
+      });
+    }
+
     const contentTypeValidation = imageContentTypeSchema.safeParse(
       metadata.contentType,
     );
 
     if (!contentTypeValidation.success) {
-      await storage.delete(storageKey);
+      await storage.delete(stagingKey);
 
       return res.status(400).json({
         message: "Unsupported image format",
@@ -360,46 +532,149 @@ export async function completeImageUpload(
       metadata.sizeBytes <= 0 ||
       metadata.sizeBytes > MAX_IMAGE_SIZE_BYTES
     ) {
-      await storage.delete(storageKey);
+      await storage.delete(stagingKey);
 
       return res.status(400).json({
         message: "Invalid image size",
       });
     }
 
-    // Evita di registrare due volte lo stesso oggetto.
+    // -------------------------------------------------------------------------
+    // 3. Controlla che non sia già stata registrata
+    // -------------------------------------------------------------------------
+
+    const finalKey = getFinalKey(propertyId, uploadId);
+
     const existingImage = await prisma.propertyImage.findUnique({
       where: {
-        storageKey,
+        storageKey: finalKey,
       },
     });
 
     if (existingImage) {
-      return res.status(200).json({
+      await storage.delete(stagingKey).catch((error) => {
+        req.log.warn({ error, stagingKey }, "Failed to delete staging image");
+      });
+
+      return res.json({
         message: "Image already registered",
-        image: {
-          ...existingImage,
-          sizeBytes: Number(existingImage.sizeBytes),
-        },
+        image: await serializePropertyImage(existingImage),
       });
     }
 
-    const image = await prisma.propertyImage.create({
-      data: {
-        propertyId,
-        storageKey,
-        contentType: contentTypeValidation.data,
-        sizeBytes: BigInt(metadata.sizeBytes),
-        altText,
-      },
+    // -------------------------------------------------------------------------
+    // 4. Scarica e processa l'immagine
+    // -------------------------------------------------------------------------
+
+    let originalBuffer: Buffer;
+
+    try {
+      originalBuffer = await storage.download(stagingKey);
+    } catch (error) {
+      req.log.error({ error, stagingKey }, "Failed to download original image");
+      throw error;
+    }
+
+    let processedImage;
+
+    try {
+      processedImage = await processImage(
+        originalBuffer,
+        contentTypeValidation.data,
+      );
+    } catch (error) {
+      // Un'immagine non valida non deve rimanere nello staging.
+      await storage.delete(stagingKey).catch((deleteError) => {
+        req.log.warn(
+          { error: deleteError, stagingKey },
+          "Failed to delete invalid staging image",
+        );
+      });
+
+      return res.status(400).json({
+        message: "Invalid or corrupted image",
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Carica il WebP definitivo
+    // -------------------------------------------------------------------------
+
+    await storage.upload({
+      key: finalKey,
+      body: processedImage.buffer,
+      contentType: processedImage.contentType,
+      sizeBytes: processedImage.sizeBytes,
+      cacheControl: "public, max-age=31536000, immutable",
     });
+
+    // -------------------------------------------------------------------------
+    // 6. Registra l'immagine nel database
+    // -------------------------------------------------------------------------
+
+    let image;
+
+    try {
+      image = await prisma.$transaction(async (tx) => {
+        const [aggregate, primaryImage] = await Promise.all([
+          tx.propertyImage.aggregate({
+            where: {
+              propertyId,
+            },
+            _max: {
+              sortOrder: true,
+            },
+          }),
+          tx.propertyImage.findFirst({
+            where: {
+              propertyId,
+              isPrimary: true,
+            },
+            select: {
+              id: true,
+            },
+          }),
+        ]);
+
+        const nextSortOrder = (aggregate._max.sortOrder ?? -1) + 1;
+
+        return tx.propertyImage.create({
+          data: {
+            propertyId,
+            storageKey: finalKey,
+            contentType: processedImage.contentType,
+            sizeBytes: BigInt(processedImage.sizeBytes),
+            width: processedImage.width,
+            height: processedImage.height,
+            altText,
+            sortOrder: nextSortOrder,
+            isPrimary: !primaryImage,
+          },
+        });
+      });
+    } catch (error) {
+      req.log.error({ error, finalKey }, "Failed to register processed image");
+
+      throw error;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Elimina l'originale temporaneo
+    // -------------------------------------------------------------------------
+
+    await storage.delete(stagingKey).catch((error) => {
+      // L'immagine è già salvata correttamente.
+      // Un eventuale errore di pulizia non deve invalidare l'upload.
+      req.log.warn({ error, stagingKey }, "Failed to delete staging image");
+    });
+
+    // -------------------------------------------------------------------------
+    // 8. Risposta
+    // -------------------------------------------------------------------------
 
     return res.status(201).json({
       message: "Image uploaded successfully",
-      image: {
-        ...image,
-        sizeBytes: Number(image.sizeBytes),
-      },
+      image: await serializePropertyImage(image),
     });
   } catch (error) {
     req.log.error({ error });
@@ -443,11 +718,12 @@ export async function getPropertyImages(
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     });
 
-    return res.status(200).json({
-      images: images.map((image) => ({
-        ...image,
-        sizeBytes: Number(image.sizeBytes),
-      })),
+    const imagesWithUrls = await Promise.all(
+      images.map(serializePropertyImage),
+    );
+
+    return res.json({
+      images: imagesWithUrls,
     });
   } catch (error) {
     req.log.error({ error });
@@ -504,7 +780,7 @@ export async function getPropertyImageUrl(
       responseContentDisposition: "inline",
     });
 
-    return res.status(200).json({
+    return res.json({
       imageId: image.id,
       url: download.url,
       expiresIn: download.expiresIn,
@@ -552,6 +828,7 @@ export async function deletePropertyImage(
       select: {
         id: true,
         storageKey: true,
+        isPrimary: true,
       },
     });
 
@@ -561,17 +838,75 @@ export async function deletePropertyImage(
       });
     }
 
-    // Prima elimina il file dallo storage.
-    await storage.delete(image.storageKey);
+    const nextPrimary = image.isPrimary
+      ? await prisma.propertyImage.findFirst({
+          where: {
+            propertyId,
+            id: { not: image.id },
+          },
+          orderBy: [
+            {
+              sortOrder: "asc",
+            },
+            { createdAt: "asc" },
+          ],
+          select: {
+            id: true,
+          },
+        })
+      : null;
 
-    // Poi elimina i metadati dal database.
-    await prisma.propertyImage.delete({
-      where: {
-        id: image.id,
-      },
+    await prisma.$transaction(async (tx) => {
+      const nextPrimary = image.isPrimary
+        ? await tx.propertyImage.findFirst({
+            where: {
+              propertyId,
+              id: {
+                not: image.id,
+              },
+            },
+            orderBy: [
+              {
+                sortOrder: "asc",
+              },
+              {
+                createdAt: "asc",
+              },
+            ],
+            select: {
+              id: true,
+            },
+          })
+        : null;
+
+      await tx.propertyImage.delete({
+        where: {
+          id: image.id,
+        },
+      });
+
+      if (nextPrimary) {
+        await tx.propertyImage.update({
+          where: {
+            id: nextPrimary.id,
+          },
+          data: {
+            isPrimary: true,
+          },
+        });
+      }
     });
 
-    return res.status(200).json({
+    try {
+      await storage.delete(image.storageKey);
+    } catch (err) {
+      req.log.error(
+        { err, key: image.storageKey },
+        "Failed to delete image from storage",
+      );
+    }
+
+    return res.json({
       message: "Image deleted successfully",
       imageId: image.id,
     });

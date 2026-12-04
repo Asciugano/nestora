@@ -5,6 +5,7 @@ import express, {
 } from "express";
 import propertiesRoute from "./routes/properties.route";
 import { createHttpLogger, createLogger } from "@repo/logger";
+import { storage } from "./lib/storage";
 
 const PORT = process.env.PORT;
 const app = express();
@@ -31,6 +32,8 @@ app.get("/api/health", (_req, res) => {
     timestamp: new Date(),
   });
 });
+
+await storage.init();
 
 app.listen(PORT, () => {
   logger.info(`property-service is running on port: ${PORT}`);

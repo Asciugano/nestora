@@ -10,6 +10,7 @@ import type {
 } from "@repo/types";
 
 export interface StorageProvider {
+  init(): Promise<void>;
   upload(input: UploadFileInput): Promise<UploadFileResult>;
 
   delete(key: string): Promise<void>;
@@ -21,6 +22,8 @@ export interface StorageProvider {
   createDownloadUrl(
     input: PresignedDownloadInput,
   ): Promise<PresignedDownloadResult>;
+
+  download(key: string): Promise<Buffer>;
 
   exists(key: string): Promise<boolean>;
 

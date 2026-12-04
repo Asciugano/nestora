@@ -6,6 +6,7 @@ import {
   GetObjectCommand,
   HeadObjectCommand,
   HeadBucketCommand,
+  CreateBucketCommand,
 } from "@aws-sdk/client-s3";
 
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -28,12 +29,14 @@ export class S3StorageProvider implements StorageProvider {
   private readonly client: S3Client;
   private readonly bucket: string;
   private readonly defaultExpiration: number;
+  private readonly region: string;
 
   constructor(config: S3StorageConfig) {
     validateS3StorageConfig(config);
 
     this.bucket = config.bucket;
     this.defaultExpiration = config.defaultExpiration ?? 900;
+    this.region = config.region;
 
     this.client = new S3Client({
       endpoint: config.endpoint,
@@ -45,7 +48,95 @@ export class S3StorageProvider implements StorageProvider {
       },
 
       forcePathStyle: config.forcePathStyle ?? true,
+      requestChecksumCalculation: "WHEN_REQUIRED",
     });
+  }
+
+  async init(): Promise<void> {
+    try {
+      await this.client.send(
+        new HeadBucketCommand({
+          Bucket: this.bucket,
+        }),
+      );
+
+      return;
+    } catch (err) {
+      const statusCode = (err as { $metadata?: { httpStatusCode?: number } })
+        ?.$metadata?.httpStatusCode;
+
+      const errorName = (err as { name?: string })?.name;
+
+      if (
+        statusCode !== 404 &&
+        errorName !== "NotFound" &&
+        errorName !== "NoSuchBucket"
+      ) {
+        throw new StorageError(
+          `Failed to check bucket: ${this.bucket}`,
+          "initialize",
+          err,
+        );
+      }
+    }
+
+    try {
+      await this.client.send(
+        new CreateBucketCommand({
+          Bucket: this.bucket,
+          ...(this.region !== "us-east-1"
+            ? {
+                CreateBucketConfiguration: {
+                  LocationConstraint: this.region,
+                },
+              }
+            : {}),
+        }),
+      );
+
+      console.info(`[Storage] Bucket created: ${this.bucket}`);
+    } catch (err) {
+      const errorName = (err as { name?: string })?.name;
+
+      if (errorName === "BucketAlreadyOwnedByYou") {
+        return;
+      }
+
+      throw new StorageError(
+        `Failed to create bucket: ${this.bucket}`,
+        "initialize",
+        err,
+      );
+    }
+  }
+
+  async download(key: string): Promise<Buffer> {
+    try {
+      this.validateKey(key);
+
+      const res = await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+        }),
+      );
+
+      if (!res.Body)
+        throw new StorageError(`Object body is empty: ${key}`, "download");
+
+      const bytes = await res.Body.transformToByteArray();
+
+      return Buffer.from(bytes);
+    } catch (err) {
+      console.error(err);
+      if (err instanceof StorageError) throw err;
+
+      throw new StorageError(
+        `Failed to download object: ${key}`,
+        "delete",
+        err,
+      );
+    }
   }
 
   private getExpiration(expiresIn?: number): number {
@@ -238,11 +329,6 @@ export class S3StorageProvider implements StorageProvider {
       this.validateKey(input.key);
 
       const expiresIn = this.getExpiration(input.expiresIn);
-
-      const command = new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: input.key,
-      });
 
       const downloadCommand = new GetObjectCommand({
         Bucket: this.bucket,
