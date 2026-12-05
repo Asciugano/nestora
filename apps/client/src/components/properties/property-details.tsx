@@ -29,7 +29,7 @@ import {
 import { Separator } from "@repo/ui/components/ui/separator";
 
 import { PropertyStatusBadge } from "@/components/properties/property-status";
-import { formatPropertyType } from "@/lib/format-property";
+import { formatPropertyType } from "@/lib/property";
 import { authClient } from "@/lib/auth-client";
 import { ImageCarousel } from "@repo/ui/components/image-carousel";
 

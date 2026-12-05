@@ -8,7 +8,7 @@ import { Button } from "@repo/ui/components/ui/button";
 import { Input } from "@repo/ui/components/ui/input";
 import { Textarea } from "@repo/ui/components/ui/textarea";
 
-import { formatPropertyType } from "@/lib/format-property";
+import { formatPropertyType } from "@/lib/property";
 import { Field } from "@repo/ui/components/ui/field";
 import { Label } from "@repo/ui/components/ui/label";
 

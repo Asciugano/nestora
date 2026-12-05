@@ -17,7 +17,7 @@ import {
 } from "@repo/ui/components/ui/dropdown-menu";
 
 import { PropertyStatusBadge } from "@/components/properties/property-status";
-import { formatPropertyType } from "@/lib/format-property";
+import { formatPropertyType } from "@/lib/property";
 import { Property } from "@repo/types";
 
 import Image from "next/image";

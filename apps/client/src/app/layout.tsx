@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@repo/ui/lib/utils";
 import { ThemeProvider } from "@repo/ui/components/theme-provider";
 import { Toaster } from "sonner";
+import { Providers } from "./providers";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -31,7 +32,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <ThemeProvider>
           <Toaster position="top-center" />
-          <main>{children}</main>
+          <Providers>
+            <main>{children}</main>
+          </Providers>
         </ThemeProvider>
       </body>
     </html>
