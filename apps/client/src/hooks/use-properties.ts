@@ -3,6 +3,7 @@ import {
   deleteProperty,
   getProperties,
   getProperty,
+  getUserProperties,
   updateProperty,
 } from "@/lib/api/properties";
 import { CreatePropertyDTO, UpdatePropertyDTO } from "@repo/types";
@@ -22,6 +23,14 @@ export function useProperty(propertyId: string) {
     queryFn: () => getProperty(propertyId),
     enabled: Boolean(propertyId),
     select: (res) => res.property,
+  });
+}
+
+export function useUserProperties() {
+  return useQuery({
+    queryKey: ["properties", "user"],
+    queryFn: getUserProperties,
+    select: (res) => res.data,
   });
 }
 

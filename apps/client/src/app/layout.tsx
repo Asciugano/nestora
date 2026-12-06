@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <ThemeProvider>
-          <Toaster position="top-center" />
+          <Toaster theme="system" position="top-center" />
           <Providers>
             <main>{children}</main>
           </Providers>

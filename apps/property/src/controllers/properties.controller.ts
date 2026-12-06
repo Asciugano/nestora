@@ -136,7 +136,7 @@ export async function getUserProperties(
       },
     });
 
-    return res.json({ properties });
+    return res.json({ data: properties });
   } catch (error) {
     req.log.error({ error });
     next(error);
@@ -161,7 +161,22 @@ export async function getProperties(
     const { sort, slug, search, limit, page } = validation.data;
 
     const where: Prisma.PropertyWhereInput = {
-      status: "PUBLISHED",
+      OR: [
+        {
+          status: "PUBLISHED",
+        },
+        {
+          ownerId: req.auth?.userId,
+        },
+        {
+          members: {
+            some: {
+              userId: req.auth?.userId,
+              role: { in: ["ADMIN", "MANAGER"] },
+            },
+          },
+        },
+      ],
       ...(slug && { slug }),
       ...(search && {
         name: {
@@ -236,6 +251,7 @@ export async function getPropertyById(
       });
     }
 
+    console.log(req.auth?.userId);
     const property = await prisma.property.findUnique({
       where: {
         id: params.data.id,

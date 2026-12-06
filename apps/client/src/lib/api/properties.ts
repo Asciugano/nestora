@@ -12,9 +12,6 @@ export function getProperties() {
   return apiFetch<PropertiesResponse>({
     service: "PROPERTY",
     path: BASE_URL,
-    options: {
-      auth: false,
-    },
   });
 }
 
@@ -22,9 +19,6 @@ export function getProperty(propertyId: string) {
   return apiFetch<{ property: Property }>({
     service: "PROPERTY",
     path: `${BASE_URL}/${propertyId}`,
-    options: {
-      auth: false,
-    },
   });
 }
 

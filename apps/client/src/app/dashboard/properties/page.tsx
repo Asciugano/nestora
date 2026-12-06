@@ -7,12 +7,14 @@ import { PropertiesFilters } from "@/components/properties/properties-filters";
 import { PropertiesList } from "@/components/properties/properties-list";
 import { Building2, Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useProperties } from "@/hooks/use-properties";
+import { useProperties, useUserProperties } from "@/hooks/use-properties";
 
 export default function PropertiesPage() {
-  const { isPending, data: properties } = useProperties();
+  const { isPending, data: properties } = useUserProperties();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
+
+  console.log(properties);
 
   const filteredProperties = useMemo(() => {
     return (
