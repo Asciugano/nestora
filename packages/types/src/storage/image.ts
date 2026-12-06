@@ -13,6 +13,7 @@ export const imageContentTypeSchema = z.enum(
   Object.keys(IMAGE_EXTENSIONS) as [ImageContentType, ...ImageContentType[]],
 );
 
+export const MAX_IMAGE_NUMBER = 10;
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_SIZE_MB = MAX_IMAGE_SIZE_BYTES / (1024 * 1024);
 
@@ -55,3 +56,35 @@ export type DeleteImageParams = z.infer<typeof deleteImageParamsSchema>;
 export type CompleteImageUploadInput = z.infer<
   typeof completeImageUploadSchema
 >;
+
+export interface CreateImageUploadResponse {
+  uploadId: string;
+  key: string;
+  upload: {
+    url: string;
+    method: "PUT";
+    headers: Record<string, string>;
+    expiresIn: number;
+  };
+  metadata: {
+    contentType: string;
+    sizeBytes: number;
+    altText?: string;
+  };
+}
+
+export interface CompleteImageUploadResponse {
+  message: string;
+  image: {
+    id: string;
+    url: string;
+    altText: string | null;
+    contentType: string;
+    sizeBytes: number;
+    width: number | null;
+    height: number | null;
+    isPrimary: boolean;
+    sortOrder: number;
+    expiresIn: number;
+  };
+}

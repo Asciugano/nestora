@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -26,6 +26,8 @@ import {
 import { ApiError } from "@/lib/api/client";
 import { formatPropertyType } from "@/lib/property";
 import { useCreateProperty, useUpdateProperty } from "@/hooks/use-properties";
+import { uploadPropertyImages } from "@/lib/api/property-image";
+import { PropertyImageUploader } from "./property-image-uploader";
 
 const propertyTypes: PropertyType[] = [
   "HOTEL",
@@ -134,6 +136,12 @@ export function PropertyForm({ property }: { property?: Property }) {
     name: "description",
   });
 
+  const [images, setImages] = useState<File[]>([]);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(
+    null,
+  );
+
   useEffect(() => {
     slugManuallyEdited.current = false;
     reset(getPropertyValues(property));
@@ -166,13 +174,31 @@ export function PropertyForm({ property }: { property?: Property }) {
       longitude: values.longitude ?? undefined,
     };
 
-    const promise = property
-      ? updateMutation.mutateAsync({
-          propertyId: property.id,
+    const promise = (async () => {
+      let propertyId = property?.id ?? createdPropertyId;
+      if (propertyId) {
+        updateMutation.mutateAsync({
+          propertyId: propertyId,
           data: payload,
-        })
-      : createMutation.mutateAsync(payload);
+        });
+      } else {
+        const createdProperty = await createMutation.mutateAsync(payload);
 
+        propertyId = createdProperty.id;
+        setCreatedPropertyId(propertyId);
+      }
+
+      if (images.length > 0) {
+        setIsUploadingImages(true);
+        try {
+          await uploadPropertyImages(propertyId, images);
+        } finally {
+          setIsUploadingImages(false);
+        }
+
+        return propertyId;
+      }
+    })();
     toast.promise(promise, {
       loading: isEditing ? "Updating property..." : "Creating property...",
       success: isEditing
@@ -184,6 +210,9 @@ export function PropertyForm({ property }: { property?: Property }) {
 
     try {
       await promise;
+
+      setImages([]);
+      setCreatedPropertyId(null);
 
       if (!isEditing) {
         router.push("/dashboard/properties");
@@ -432,6 +461,16 @@ export function PropertyForm({ property }: { property?: Property }) {
         </Field>
       </section>
 
+      <div className="border-t" />
+
+      <section className="space-y-5">
+        <PropertyImageUploader
+          images={images}
+          onChange={setImages}
+          disabled={isPending || isUploadingImages}
+        />
+      </section>
+
       {/* Actions */}
       <div className="flex flex-col-reverse justify-end gap-3 border-t pt-6 sm:flex-row">
         <Button asChild type="button" variant="outline" disabled={isPending}>
@@ -441,18 +480,27 @@ export function PropertyForm({ property }: { property?: Property }) {
           </Link>
         </Button>
 
-        <Button type="submit" disabled={isPending || (isEditing && !isDirty)}>
-          {isPending ? (
+        <Button
+          type="submit"
+          disabled={
+            isPending ||
+            isUploadingImages ||
+            (isEditing && !isDirty && images.length === 0)
+          }
+        >
+          {isPending || isUploadingImages ? (
             <Loader2 className="mr-2 size-4 animate-spin" />
           ) : (
             <Save className="mr-2 size-4" />
           )}
 
-          {isPending
-            ? "Saving..."
-            : isEditing
-              ? "Save changes"
-              : "Create property"}
+          {isUploadingImages
+            ? "Uploading images..."
+            : isPending
+              ? "Saving..."
+              : isEditing
+                ? "Save changes"
+                : "Create property"}
         </Button>
       </div>
     </form>

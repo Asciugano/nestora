@@ -46,6 +46,57 @@ services:
     volumes:
       - storage-data:/data
 
+  rustfs-init:
+    image: amazon/aws-cli:latest
+    container_name: rustfs-init
+    restart: "no"
+    depends_on:
+      storage:
+        condition: service_started
+    volumes:
+      - ./docker/rustfs/cors.json:/config/cors.json:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+
+        echo "Waiting for RustFS..."
+
+        until aws s3api list-buckets \
+          --endpoint-url http://storage:9000 \
+          --region us-east-1 >/dev/null 2>&1; do
+          sleep 2
+        done
+
+        echo "Checking bucket..."
+
+        if ! aws s3api head-bucket \
+          --bucket nestora-properties \
+          --endpoint-url http://storage:9000 \
+          --region us-east-1 2>/dev/null; then
+
+          echo "Creating bucket..."
+
+          aws s3api create-bucket \
+            --bucket nestora-properties \
+            --endpoint-url http://storage:9000 \
+            --region us-east-1
+        fi
+
+        echo "Applying CORS configuration..."
+
+        aws s3api put-bucket-cors \
+          --bucket nestora-properties \
+          --cors-configuration file:///config/cors.json \
+          --endpoint-url http://storage:9000 \
+          --region us-east-1
+
+        echo "RustFS initialization completed!"
+    environment:
+      AWS_ACCESS_KEY_ID: admin
+      AWS_SECRET_ACCESS_KEY: admin_pass
+      AWS_DEFAULT_REGION: us-east-1
+
 volumes:
   postgres-auth-db:
   postgres-property-db:

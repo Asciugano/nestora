@@ -16,6 +16,7 @@ import {
   MapPin,
   Pencil,
   Phone,
+  Trash,
 } from "lucide-react";
 
 import { Button } from "@repo/ui/components/ui/button";
@@ -31,10 +32,13 @@ import { PropertyStatusBadge } from "@/components/properties/property-status";
 import { formatPropertyType } from "@/lib/property";
 import { authClient } from "@/lib/auth-client";
 import { ImageCarousel } from "@repo/ui/components/image-carousel";
-import { useProperty } from "@/hooks/use-properties";
-import { useParams } from "next/navigation";
+import { useDeleteProperty, useProperty } from "@/hooks/use-properties";
+import { useParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function PropertyDetailsPage() {
+  const { mutateAsync: deletePropertyMutationAsync } = useDeleteProperty();
+  const router = useRouter();
   const params = useParams<{ propertyId: string }>();
   const { data: session } = authClient.useSession();
   const {
@@ -297,6 +301,33 @@ export default function PropertyDetailsPage() {
                       Edit property
                       <Pencil className="size-4" />
                     </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    className="w-full justify-between"
+                    variant="destructive"
+                    onClick={async () => {
+                      const promise = deletePropertyMutationAsync(property.id);
+
+                      toast.promise(promise, {
+                        loading: "Deleting property...",
+                        success: "Property deleted successfully",
+                        error: (error) =>
+                          error instanceof Error
+                            ? error.message
+                            : "Failed to delete property",
+                      });
+
+                      try {
+                        await promise;
+                        router.push("/dashboard/properties");
+                      } catch {
+                        // L'errore è già gestito da toast.promise()
+                      }
+                    }}
+                  >
+                    Delete Property
+                    <Trash className="size-4" />
                   </Button>
 
                   <Button
