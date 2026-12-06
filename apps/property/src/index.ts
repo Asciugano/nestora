@@ -6,14 +6,22 @@ import express, {
 import propertiesRoute from "./routes/properties.route";
 import { createHttpLogger, createLogger } from "@repo/logger";
 import { storage } from "./lib/storage";
+import cors from "cors";
 
 const PORT = process.env.PORT;
 const app = express();
 
-app.use(express.json());
-
 const logger = createLogger({ service: "property-service" });
 app.use(createHttpLogger({ logger }));
+
+app.use(
+  cors({
+    origin: [process.env.CLIENT_SERVICE_URL!, process.env.ADMIN_SERVICE_URL!],
+    credentials: true,
+  }),
+);
+
+app.use(express.json());
 
 app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
   req.log.error({ err }, "Unhandled request error");

@@ -1,7 +1,7 @@
 import { CreatePropertyDTO, Property, UpdatePropertyDTO } from "@repo/types";
 import { apiFetch } from "./client";
 
-const BASE_URL = "api/properties";
+const BASE_URL = "/api/properties";
 
 export function getProperties() {
   return apiFetch<Property[]>({ service: "PROPERTY", path: BASE_URL });
@@ -19,7 +19,7 @@ export function createProperty(data: CreatePropertyDTO) {
     service: "PROPERTY",
     path: BASE_URL,
     options: {
-      method: "PORT",
+      method: "POST",
       body: JSON.stringify(data),
     },
   });

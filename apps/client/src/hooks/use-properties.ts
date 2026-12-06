@@ -2,8 +2,9 @@ import {
   createProperty,
   deleteProperty,
   getProperties,
+  updateProperty,
 } from "@/lib/api/properties";
-import { CreatePropertyDTO } from "@repo/types";
+import { CreatePropertyDTO, UpdatePropertyDTO } from "@repo/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export const propertyKeys = {
@@ -43,6 +44,30 @@ export function useDeleteProperty() {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: propertyKeys.all,
+      });
+    },
+  });
+}
+
+export function useUpdateProperty() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      propertyId,
+      data,
+    }: {
+      propertyId: string;
+      data: UpdatePropertyDTO;
+    }) => updateProperty(propertyId, data),
+
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: propertyKeys.all,
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: propertyKeys.detail(variables.propertyId),
       });
     },
   });

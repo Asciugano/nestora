@@ -1,18 +1,33 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save } from "lucide-react";
+
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { ArrowLeft, Loader2, Save } from "lucide-react";
 
 import { Button } from "@repo/ui/components/ui/button";
 import { Input } from "@repo/ui/components/ui/input";
 import { Textarea } from "@repo/ui/components/ui/textarea";
-
-import { formatPropertyType } from "@/lib/property";
 import { Field } from "@repo/ui/components/ui/field";
 import { Label } from "@repo/ui/components/ui/label";
 
-const propertyTypes = [
+import {
+  propertyFormSchema,
+  type PropertyFormInput,
+  type PropertyFormData,
+  type Property,
+  type PropertyType,
+} from "@repo/types";
+
+import { ApiError } from "@/lib/api/client";
+import { formatPropertyType } from "@/lib/property";
+import { useCreateProperty, useUpdateProperty } from "@/hooks/use-properties";
+
+const propertyTypes: PropertyType[] = [
   "HOTEL",
   "APARTMENT",
   "VILLA",
@@ -21,39 +36,175 @@ const propertyTypes = [
   "RESORT",
 ];
 
-export function PropertyForm({ property }: { property?: any }) {
-  const [form, setForm] = useState({
-    name: property?.name ?? "",
-    type: property?.type ?? "HOTEL",
-    description: property?.description ?? "",
-    address: property?.address ?? "",
-    city: property?.city ?? "",
-    region: property?.region ?? "",
-    postalCode: property?.postalCode ?? "",
-    countryCode: property?.countryCode ?? "IT",
-    phone: property?.phone ?? "",
-    email: property?.email ?? "",
-    website: property?.website ?? "",
-  });
+const defaultValues: PropertyFormInput = {
+  name: "",
+  slug: "",
+  type: "HOTEL",
+  description: "",
+  address: "",
+  city: "",
+  region: "",
+  postalCode: "",
+  countryCode: "IT",
+  latitude: "",
+  longitude: "",
+  phone: "",
+  email: "",
+  website: "",
+};
 
-  function updateField(field: string, value: string) {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
+function generateSlug(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 100)
+    .replace(/-+$/g, "");
+}
+
+function getPropertyValues(property?: Property): PropertyFormInput {
+  if (!property) {
+    return { ...defaultValues };
   }
 
-  function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  return {
+    name: property.name,
+    slug: property.slug,
+    type: property.type,
+    description: property.description ?? "",
+    address: property.address,
+    city: property.city,
+    region: property.region ?? "",
+    postalCode: property.postalCode ?? "",
+    countryCode: property.countryCode,
+    latitude: property.latitude?.toString() ?? "",
+    longitude: property.longitude?.toString() ?? "",
+    phone: property.phone ?? "",
+    email: property.email ?? "",
+    website: property.website ?? "",
+  };
+}
 
-    // TODO: collegare la mutation API.
-    console.log(form);
-  }
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8">
+    <p className="text-sm text-destructive" role="alert">
+      {message}
+    </p>
+  );
+}
+
+export function PropertyForm({ property }: { property?: Property }) {
+  const router = useRouter();
+
+  const isEditing = Boolean(property);
+  const slugManuallyEdited = useRef(false);
+
+  const createMutation = useCreateProperty();
+  const updateMutation = useUpdateProperty();
+
+  const isPending = createMutation.isPending || updateMutation.isPending;
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    setError,
+    clearErrors,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm<PropertyFormInput, unknown, PropertyFormData>({
+    resolver: zodResolver(propertyFormSchema),
+    defaultValues,
+    mode: "onBlur",
+  });
+
+  const name = useWatch({
+    control,
+    name: "name",
+  });
+
+  const description = useWatch({
+    control,
+    name: "description",
+  });
+
+  useEffect(() => {
+    slugManuallyEdited.current = false;
+    reset(getPropertyValues(property));
+  }, [property, reset]);
+
+  function handleNameChange(value: string) {
+    if (!slugManuallyEdited.current) {
+      setValue("slug", generateSlug(value), {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+
+    clearErrors("slug");
+  }
+
+  const nameField = register("name");
+  const slugField = register("slug");
+
+  const onSubmit: SubmitHandler<PropertyFormData> = async (values) => {
+    const payload = {
+      ...values,
+      description: values.description ?? undefined,
+      region: values.region ?? undefined,
+      postalCode: values.postalCode ?? undefined,
+      phone: values.phone ?? undefined,
+      email: values.email ?? undefined,
+      website: values.website ?? undefined,
+      latitude: values.latitude ?? undefined,
+      longitude: values.longitude ?? undefined,
+    };
+
+    const promise = property
+      ? updateMutation.mutateAsync({
+          propertyId: property.id,
+          data: payload,
+        })
+      : createMutation.mutateAsync(payload);
+
+    toast.promise(promise, {
+      loading: isEditing ? "Updating property..." : "Creating property...",
+      success: isEditing
+        ? "Property updated successfully!"
+        : "Property created successfully!",
+      error: (error) =>
+        error instanceof Error ? error.message : "Something went wrong.",
+    });
+
+    try {
+      await promise;
+
+      if (!isEditing) {
+        router.push("/dashboard/properties");
+      } else {
+        reset(getPropertyValues(property));
+      }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setError("slug", {
+          type: "server",
+          message: "This slug is already in use.",
+        });
+      }
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+      {/* General information */}
       <section className="space-y-5">
-        <div>
+        <div className="space-y-1">
           <h2 className="text-lg font-semibold">General information</h2>
           <p className="text-sm text-muted-foreground">
             Add the basic information about your property.
@@ -61,22 +212,27 @@ export function PropertyForm({ property }: { property?: any }) {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field>
-            <Label>Property name</Label>
+          <Field data-invalid={!!errors.name}>
+            <Label htmlFor="name">Property name *</Label>
             <Input
-              required
-              value={form.name}
-              onChange={(e) => updateField("name", e.target.value)}
-              placeholder="Grand Hotel Torino"
+              id="name"
+              placeholder="Grand Hotel Milano"
+              {...nameField}
+              onChange={(event) => {
+                nameField.onChange(event);
+                handleNameChange(event.target.value);
+              }}
+              aria-invalid={!!errors.name}
             />
+            <FieldError message={errors.name?.message} />
           </Field>
 
-          <Field>
-            <Label>Property type</Label>
+          <Field data-invalid={!!errors.type}>
+            <Label htmlFor="type">Property type *</Label>
             <select
-              value={form.type}
-              onChange={(e) => updateField("type", e.target.value)}
+              id="type"
               className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+              {...register("type")}
             >
               {propertyTypes.map((type) => (
                 <option key={type} value={type}>
@@ -84,86 +240,153 @@ export function PropertyForm({ property }: { property?: any }) {
                 </option>
               ))}
             </select>
+            <FieldError message={errors.type?.message} />
           </Field>
         </div>
 
-        <Field>
-          <Label>Description</Label>
-          <Textarea
-            rows={5}
-            value={form.description}
-            onChange={(e) => updateField("description", e.target.value)}
-            placeholder="Describe your property..."
+        <Field data-invalid={!!errors.slug}>
+          <Label htmlFor="slug">URL slug *</Label>
+          <Input
+            id="slug"
+            placeholder="grand-hotel-milano"
+            {...slugField}
+            onChange={(event) => {
+              slugManuallyEdited.current = true;
+              slugField.onChange(event);
+              clearErrors("slug");
+            }}
+            aria-invalid={!!errors.slug}
           />
+          <p className="text-xs text-muted-foreground">
+            Your public property URL will use this slug.
+          </p>
+          <FieldError message={errors.slug?.message} />
+        </Field>
+
+        <Field data-invalid={!!errors.description}>
+          <Label htmlFor="description">Description</Label>
+          <Textarea
+            id="description"
+            rows={5}
+            maxLength={5000}
+            placeholder="Describe your property..."
+            {...register("description")}
+            aria-invalid={!!errors.description}
+          />
+          <div className="flex justify-between gap-4">
+            <FieldError message={errors.description?.message} />
+            <p className="ml-auto text-xs text-muted-foreground">
+              {description?.length}/5000
+            </p>
+          </div>
         </Field>
       </section>
 
       <div className="border-t" />
 
+      {/* Location */}
       <section className="space-y-5">
-        <div>
+        <div className="space-y-1">
           <h2 className="text-lg font-semibold">Location</h2>
           <p className="text-sm text-muted-foreground">
             Where is your property located?
           </p>
         </div>
 
-        <Field>
-          <Label>Address</Label>
+        <Field data-invalid={!!errors.address}>
+          <Label htmlFor="address">Address *</Label>
           <Input
-            required
-            value={form.address}
-            onChange={(e) => updateField("address", e.target.value)}
+            id="address"
             placeholder="Via Roma 123"
+            {...register("address")}
+            aria-invalid={!!errors.address}
           />
+          <FieldError message={errors.address?.message} />
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field>
-            <Label>City</Label>
+          <Field data-invalid={!!errors.city}>
+            <Label htmlFor="city">City *</Label>
             <Input
-              required
-              value={form.city}
-              onChange={(e) => updateField("city", e.target.value)}
-              placeholder="Torino"
+              id="city"
+              placeholder="Milano"
+              {...register("city")}
+              aria-invalid={!!errors.city}
             />
+            <FieldError message={errors.city?.message} />
           </Field>
 
           <Field>
-            <Label>Region</Label>
+            <Label htmlFor="region">Region</Label>
             <Input
-              value={form.region}
-              onChange={(e) => updateField("region", e.target.value)}
-              placeholder="Piemonte"
+              id="region"
+              placeholder="Lombardia"
+              {...register("region")}
             />
+            <FieldError message={errors.region?.message} />
           </Field>
 
           <Field>
-            <Label>Postal code</Label>
+            <Label htmlFor="postalCode">Postal code</Label>
             <Input
-              value={form.postalCode}
-              onChange={(e) => updateField("postalCode", e.target.value)}
+              id="postalCode"
+              placeholder="20121"
+              {...register("postalCode")}
             />
+            <FieldError message={errors.postalCode?.message} />
           </Field>
 
-          <Field>
-            <Label>Country code</Label>
+          <Field data-invalid={!!errors.countryCode}>
+            <Label htmlFor="countryCode">Country code *</Label>
             <Input
-              required
+              id="countryCode"
               maxLength={2}
-              value={form.countryCode}
-              onChange={(e) =>
-                updateField("countryCode", e.target.value.toUpperCase())
-              }
+              placeholder="IT"
+              {...register("countryCode", {
+                onChange: (event) => {
+                  event.target.value = event.target.value.toUpperCase();
+                },
+              })}
+              aria-invalid={!!errors.countryCode}
             />
+            <FieldError message={errors.countryCode?.message} />
+          </Field>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field data-invalid={!!errors.latitude}>
+            <Label htmlFor="latitude">Latitude</Label>
+            <Input
+              id="latitude"
+              type="number"
+              step="any"
+              placeholder="45.4642"
+              {...register("latitude")}
+              aria-invalid={!!errors.latitude}
+            />
+            <FieldError message={errors.latitude?.message} />
+          </Field>
+
+          <Field data-invalid={!!errors.longitude}>
+            <Label htmlFor="longitude">Longitude</Label>
+            <Input
+              id="longitude"
+              type="number"
+              step="any"
+              placeholder="9.1900"
+              {...register("longitude")}
+              aria-invalid={!!errors.longitude}
+            />
+            <FieldError message={errors.longitude?.message} />
           </Field>
         </div>
       </section>
 
       <div className="border-t" />
 
+      {/* Contact */}
       <section className="space-y-5">
-        <div>
+        <div className="space-y-1">
           <h2 className="text-lg font-semibold">Contact information</h2>
           <p className="text-sm text-muted-foreground">
             Add the contact details for your property.
@@ -171,45 +394,65 @@ export function PropertyForm({ property }: { property?: any }) {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field>
-            <Label>Phone</Label>
+          <Field data-invalid={!!errors.phone}>
+            <Label htmlFor="phone">Phone</Label>
             <Input
-              value={form.phone}
-              onChange={(e) => updateField("phone", e.target.value)}
+              id="phone"
+              type="tel"
+              placeholder="+39 02 12345678"
+              {...register("phone")}
+              aria-invalid={!!errors.phone}
             />
+            <FieldError message={errors.phone?.message} />
           </Field>
 
-          <Field>
-            <Label>Email</Label>
+          <Field data-invalid={!!errors.email}>
+            <Label htmlFor="email">Email</Label>
             <Input
+              id="email"
               type="email"
-              value={form.email}
-              onChange={(e) => updateField("email", e.target.value)}
+              placeholder="hotel@example.com"
+              {...register("email")}
+              aria-invalid={!!errors.email}
             />
+            <FieldError message={errors.email?.message} />
           </Field>
         </div>
 
-        <Field>
-          <Label>Website</Label>
+        <Field data-invalid={!!errors.website}>
+          <Label htmlFor="website">Website</Label>
           <Input
+            id="website"
             type="url"
-            value={form.website}
-            onChange={(e) => updateField("website", e.target.value)}
+            placeholder="https://example.com"
+            {...register("website")}
+            aria-invalid={!!errors.website}
           />
+          <FieldError message={errors.website?.message} />
         </Field>
       </section>
 
-      <div className="flex flex-col w-full gap-3 border-t pt-6 sm:flex-row">
-        <Button asChild variant="destructive">
+      {/* Actions */}
+      <div className="flex flex-col-reverse justify-end gap-3 border-t pt-6 sm:flex-row">
+        <Button asChild type="button" variant="outline" disabled={isPending}>
           <Link href="/dashboard/properties">
             <ArrowLeft className="mr-2 size-4" />
             Cancel
           </Link>
         </Button>
 
-        <Button type="submit">
-          <Save className="mr-2 size-4" />
-          {property ? "Save changes" : "Create property"}
+        <Button type="submit" disabled={isPending || (isEditing && !isDirty)}>
+          {isPending ? (
+            <Loader2 className="mr-2 size-4 animate-spin" />
+          ) : (
+            <Save className="mr-2 size-4" />
+          )}
+
+          {isPending
+            ? "Saving..."
+            : isEditing
+              ? "Save changes"
+              : "Create property"}
         </Button>
       </div>
     </form>

@@ -256,6 +256,11 @@ export async function updateProperty(
   res: Response,
   next: NextFunction,
 ) {
+  req.log.debug({
+    hasCookies: Boolean(req.headers.cookie),
+    hasAuthorization: Boolean(req.headers.authorization),
+    origin: req.headers.origin,
+  });
   try {
     const params = propertyIdParamsSchema.safeParse(req.params);
 

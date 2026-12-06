@@ -20,6 +20,10 @@ export function optionalFormNumber(min: number, max: number) {
 export const slugSchema = z
   .string()
   .trim()
-  .min(3, "The slug must be at least 3 characters")
-  .max(100)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9])*$/, "Invalid slug");
+  .toLowerCase()
+  .min(3, "Slug must contain at least 3 characters")
+  .max(100, "Slug cannot exceed 100 characters")
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Use lowercase letters, numbers and hyphens only",
+  );
