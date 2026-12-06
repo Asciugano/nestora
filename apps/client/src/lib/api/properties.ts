@@ -2,6 +2,7 @@ import {
   CreatePropertyDTO,
   PropertiesResponse,
   Property,
+  PropertyWithImages,
   UpdatePropertyDTO,
 } from "@repo/types";
 import { apiFetch } from "./client";
@@ -16,7 +17,9 @@ export function getProperties() {
 }
 
 export function getProperty(propertyId: string) {
-  return apiFetch<{ property: Property }>({
+  return apiFetch<{
+    property: PropertyWithImages;
+  }>({
     service: "PROPERTY",
     path: `${BASE_URL}/${propertyId}`,
   });

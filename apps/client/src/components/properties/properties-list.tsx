@@ -1,9 +1,13 @@
 import { Building2 } from "lucide-react";
 
 import { PropertyCard } from "./property-card";
-import { Property } from "@repo/types";
+import { Property, PropertyWithImages } from "@repo/types";
 
-export function PropertiesList({ properties }: { properties: Property[] }) {
+export function PropertiesList({
+  properties,
+}: {
+  properties: PropertyWithImages[];
+}) {
   if (!properties.length) {
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-20 text-center">

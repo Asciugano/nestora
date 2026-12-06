@@ -131,12 +131,35 @@ export async function getUserProperties(
           },
         ],
       },
+      include: {
+        images: {
+          where: { isPrimary: true },
+          select: {
+            id: true,
+            storageKey: true,
+            altText: true,
+            contentType: true,
+            sizeBytes: true,
+            width: true,
+            height: true,
+            isPrimary: true,
+            sortOrder: true,
+          },
+        },
+      },
       orderBy: {
         createdAt: "desc",
       },
     });
 
-    return res.json({ data: properties });
+    const data = await Promise.all(
+      properties.map(async (property) => ({
+        ...property,
+        images: await Promise.all(property.images.map(serializePropertyImage)),
+      })),
+    );
+
+    return res.json({ data });
   } catch (error) {
     req.log.error({ error });
     next(error);
@@ -251,7 +274,6 @@ export async function getPropertyById(
       });
     }
 
-    console.log(req.auth?.userId);
     const property = await prisma.property.findUnique({
       where: {
         id: params.data.id,
@@ -274,6 +296,29 @@ export async function getPropertyById(
           },
         ],
       },
+      include: {
+        images: {
+          orderBy: [
+            {
+              sortOrder: "asc",
+            },
+            {
+              createdAt: "asc",
+            },
+          ],
+          select: {
+            id: true,
+            storageKey: true,
+            altText: true,
+            contentType: true,
+            sizeBytes: true,
+            width: true,
+            height: true,
+            isPrimary: true,
+            sortOrder: true,
+          },
+        },
+      },
     });
 
     if (!property) {
@@ -282,7 +327,12 @@ export async function getPropertyById(
       });
     }
 
-    return res.json({ property });
+    const serializedProperty = {
+      ...property,
+      images: await Promise.all(property.images.map(serializePropertyImage)),
+    };
+
+    return res.json({ property: serializedProperty });
   } catch (error) {
     req.log.error({ error });
     next(error);

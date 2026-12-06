@@ -14,8 +14,6 @@ export default function PropertiesPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
 
-  console.log(properties);
-
   const filteredProperties = useMemo(() => {
     return (
       properties?.filter((property) => {

@@ -34,7 +34,13 @@ export function ImageCarousel({
   ...props
 }: ImageCarouselProps) {
   const uniqueImages = useMemo(
-    () => [...new Set(images.filter(Boolean))],
+    () => [
+      ...new Set(
+        images.filter(
+          (image) => typeof image === "string" && image.trim().length > 0,
+        ),
+      ),
+    ],
     [images],
   );
 

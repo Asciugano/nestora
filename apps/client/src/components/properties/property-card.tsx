@@ -18,18 +18,14 @@ import {
 
 import { PropertyStatusBadge } from "@/components/properties/property-status";
 import { formatPropertyType } from "@/lib/property";
-import { Property } from "@repo/types";
+import { PropertyWithImages } from "@repo/types";
 
 import Image from "next/image";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
 interface PropertyCardProps {
-  property: Property & {
-    coverImageUrl?: string;
-    coverImageAlt?: string;
-    images?: string[];
-  };
+  property: PropertyWithImages;
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
@@ -47,10 +43,10 @@ export function PropertyCard({ property }: PropertyCardProps) {
       onClick={() => router.push(`/dashboard/properties/${property.id}`)}
     >
       <div className="absolute inset-0 aspect-video bg-black/35">
-        {property.coverImageUrl ? (
+        {property.images?.[0] ? (
           <Image
-            src={property.coverImageUrl}
-            alt={property.coverImageAlt ?? property.name}
+            src={property.images[0].url}
+            alt={property.images[0].altText ?? property.name}
             fill
             unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"

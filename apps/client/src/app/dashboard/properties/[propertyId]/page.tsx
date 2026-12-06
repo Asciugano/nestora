@@ -35,6 +35,7 @@ import { ImageCarousel } from "@repo/ui/components/image-carousel";
 import { useDeleteProperty, useProperty } from "@/hooks/use-properties";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useMemo } from "react";
 
 export default function PropertyDetailsPage() {
   const { mutateAsync: deletePropertyMutationAsync } = useDeleteProperty();
@@ -48,6 +49,19 @@ export default function PropertyDetailsPage() {
     error,
   } = useProperty(params.propertyId);
   const user = session?.user;
+
+  const images = useMemo(
+    () =>
+      [...(property?.images ?? [])]
+        .filter((image) => image.url?.trim())
+        .sort(
+          (a, b) =>
+            Number(b.isPrimary) - Number(a.isPrimary) ||
+            a.sortOrder - b.sortOrder,
+        )
+        .map((image) => image.url),
+    [property?.images],
+  );
 
   if (isPending)
     // TODO: skeleton
@@ -80,14 +94,6 @@ export default function PropertyDetailsPage() {
 
   const canModify =
     user && (user.role === "ADMIN" || property.ownerId === user.id);
-
-  const images = [
-    ...new Set(
-      [property.coverImageUrl, ...(property.images ?? [])].filter(
-        (image): image is string => Boolean(image),
-      ),
-    ),
-  ];
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 pb-10">

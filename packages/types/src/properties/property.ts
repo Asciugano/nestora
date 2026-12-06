@@ -28,3 +28,18 @@ export interface PropertiesResponse {
     totalPages: number;
   };
 }
+
+export type PropertyWithImages = Property & {
+  images?: {
+    id: string;
+    url: string;
+    altText: string;
+    contentType: string | null;
+    sizeBytes: number;
+    width: number | null;
+    height: number | null;
+    isPrimary: boolean;
+    sortOrder: number;
+    expiresIn: number;
+  }[];
+};
