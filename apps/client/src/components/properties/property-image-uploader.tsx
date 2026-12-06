@@ -29,14 +29,17 @@ function ImagePreview({ file }: { file: File }) {
   }, [file]);
 
   if (!preview) return null;
-  <Image
-    src={preview}
-    alt={file.name}
-    fill
-    unoptimized
-    sizes="(max-width: 1280px) 100vw, 1280px"
-    className="object-cover"
-  />;
+
+  return (
+    <Image
+      src={preview}
+      alt={file.name}
+      fill
+      unoptimized
+      sizes="(max-width: 1280px) 100vw, 1280px"
+      className="object-cover"
+    />
+  );
 }
 
 interface PropertyImageUploaderProps {
