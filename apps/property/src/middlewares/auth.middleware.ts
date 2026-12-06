@@ -1,8 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 
 import { UserRole, type AuthContext } from "@repo/types";
-
-import { verifyToken, requireRole } from "@repo/jwt";
+import { requireRole, verifyToken } from "@repo/jwt";
 
 declare global {
   namespace Express {
@@ -16,50 +15,65 @@ export async function requiredAuth(
   req: Request,
   res: Response,
   next: NextFunction,
-) {
+): Promise<void> {
+  const authorization = req.headers.authorization;
+
+  if (!authorization) {
+    res.status(401).json({
+      message: "Authentication required",
+    });
+    return;
+  }
+
+  const match = authorization.match(/^Bearer\s+(\S+)$/i);
+
+  if (!match) {
+    res.status(401).json({
+      message: "Invalid authorization format",
+    });
+    return;
+  }
+
   try {
-    const authorization = req.headers.authorization;
-
-    const match = authorization?.match(/^Bearer\s+(.+)$/i);
-
-    if (!match) {
-      return res.status(401).json({
-        message: "Authentication required",
-      });
-    }
-
-    const token = match[1]!.trim();
+    const token = match[1];
 
     if (!token) {
-      return res.status(401).json({
+      res.status(401).json({
         message: "Authentication required",
       });
+      return;
     }
 
     req.auth = await verifyToken(token);
 
-    return next();
+    next();
   } catch (error) {
-    req.log.error({ error }, "Authentication error:");
+    req.log.warn({ err: error }, "JWT verification failed");
 
-    return res.status(401).json({
+    res.status(401).json({
       message: "Invalid or expired token",
     });
   }
 }
 
-export function shouldBeAdmin(req: Request, res: Response, next: NextFunction) {
+export function shouldBeAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
   if (!req.auth) {
-    return res.status(401).json({
+    res.status(401).json({
       message: "Authentication required",
     });
+    return;
   }
 
   if (!requireRole(req.auth, UserRole.ADMIN)) {
-    return res.status(403).json({
+    res.status(403).json({
       message: "Forbidden",
     });
+    return;
   }
 
-  return next();
+  next();
 }

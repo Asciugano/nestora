@@ -2,35 +2,40 @@
 
 import { useMemo, useState } from "react";
 
-import { properties } from "@/mock-data/properties";
-
 import { PageHeader } from "@repo/ui/components/header";
 import { PropertiesFilters } from "@/components/properties/properties-filters";
 import { PropertiesList } from "@/components/properties/properties-list";
-import { Building2, Plus } from "lucide-react";
+import { Building2, Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useProperties } from "@/hooks/use-properties";
 
 export default function PropertiesPage() {
+  const { isPending, data: properties } = useProperties();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
 
   const filteredProperties = useMemo(() => {
-    return properties.filter((property) => {
-      const query = search.trim().toLowerCase();
+    return (
+      properties?.filter((property) => {
+        const query = search.trim().toLowerCase();
 
-      const matchesSearch =
-        !query ||
-        property.name.toLowerCase().includes(query) ||
-        property.city.toLowerCase().includes(query) ||
-        property.address.toLowerCase().includes(query);
+        const matchesSearch =
+          !query ||
+          property.name.toLowerCase().includes(query) ||
+          property.city.toLowerCase().includes(query) ||
+          property.address.toLowerCase().includes(query);
 
-      const matchesStatus = status === "ALL" || property.status === status;
+        const matchesStatus = status === "ALL" || property.status === status;
 
-      return matchesSearch && matchesStatus;
-    });
-  }, [search, status]);
+        return matchesSearch && matchesStatus;
+      }) ?? []
+    );
+  }, [search, status, properties]);
 
   const router = useRouter();
+
+  // TODO: skeleton
+  if (isPending) return <Loader2 className="animate-spin" />;
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 p-6 lg:p-10">

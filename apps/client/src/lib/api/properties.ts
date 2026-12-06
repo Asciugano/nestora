@@ -1,16 +1,30 @@
-import { CreatePropertyDTO, Property, UpdatePropertyDTO } from "@repo/types";
+import {
+  CreatePropertyDTO,
+  PropertiesResponse,
+  Property,
+  UpdatePropertyDTO,
+} from "@repo/types";
 import { apiFetch } from "./client";
 
 const BASE_URL = "/api/properties";
 
 export function getProperties() {
-  return apiFetch<Property[]>({ service: "PROPERTY", path: BASE_URL });
+  return apiFetch<PropertiesResponse>({
+    service: "PROPERTY",
+    path: BASE_URL,
+    options: {
+      auth: false,
+    },
+  });
 }
 
 export function getProperty(propertyId: string) {
-  return apiFetch<Property>({
+  return apiFetch<{ property: Property }>({
     service: "PROPERTY",
     path: `${BASE_URL}/${propertyId}`,
+    options: {
+      auth: false,
+    },
   });
 }
 
@@ -43,5 +57,12 @@ export function deleteProperty(propertyId: string) {
     options: {
       method: "DELETE",
     },
+  });
+}
+
+export function getUserProperties() {
+  return apiFetch<PropertiesResponse>({
+    service: "PROPERTY",
+    path: `${BASE_URL}/user/me`,
   });
 }

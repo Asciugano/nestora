@@ -43,7 +43,7 @@ router.post("/", requiredAuth, createProperty);
 
 router.get("/", getProperties);
 router.get("/user/me", requiredAuth, getUserProperties);
-router.get("/:id", requiredAuth, getPropertyById);
+router.get("/:id", getPropertyById);
 
 router.put("/:id", requiredAuth, updateProperty);
 router.delete("/:id", requiredAuth, deleteProperty);

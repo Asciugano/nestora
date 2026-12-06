@@ -236,7 +236,29 @@ export async function getPropertyById(
       });
     }
 
-    const property = await hasPropertyAccess(params.data.id, req.auth!);
+    const property = await prisma.property.findUnique({
+      where: {
+        id: params.data.id,
+        OR: [
+          {
+            status: "PUBLISHED",
+          },
+          {
+            ownerId: req.auth?.userId,
+          },
+          {
+            members: {
+              some: {
+                userId: req.auth?.userId,
+                role: {
+                  in: ["ADMIN", "MANAGER"],
+                },
+              },
+            },
+          },
+        ],
+      },
+    });
 
     if (!property) {
       return res.status(404).json({

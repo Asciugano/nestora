@@ -1,3 +1,5 @@
+import { authClient } from "../auth-client";
+
 const SERVICE_URLS = {
   PROPERTY: process.env.NEXT_PUBLIC_PROPERTY_SERVICE_URL,
   PAYMENT: process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL,
@@ -17,6 +19,7 @@ export class ApiError extends Error {
 
 interface ApiOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined>;
+  auth?: boolean;
 }
 
 interface ApiFetchOptions {
@@ -35,12 +38,30 @@ function getServiceUrl(service: ApiService): string {
   return url;
 }
 
+async function getAccessToken(): Promise<string> {
+  const { data, error } = await authClient.token();
+
+  if (error || !data.token)
+    throw new ApiError(
+      401,
+      error?.message ?? "Unable to retrive authentication token",
+    );
+
+  return data.token;
+}
+
 export async function apiFetch<T>({
   path,
   service,
   options = {},
 }: ApiFetchOptions): Promise<T> {
-  const { params, ...requestOptions } = options;
+  const {
+    params,
+    auth = true,
+    headers: requestHeaders,
+    body,
+    ...requestOptions
+  } = options;
 
   const url = new URL(path, getServiceUrl(service));
 
@@ -50,15 +71,20 @@ export async function apiFetch<T>({
     }
   });
 
+  const headers = new Headers(requestHeaders);
+
+  if (body && !(body instanceof FormData))
+    headers.set("Content-Type", "application/json");
+
+  if (auth) {
+    const token = await getAccessToken();
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
   const response = await fetch(url, {
     ...requestOptions,
-    credentials: "include",
-    headers: {
-      ...(requestOptions.body instanceof FormData
-        ? {}
-        : { "Content-Type": "application/json" }),
-      ...requestOptions.headers,
-    },
+    body,
+    headers,
   });
 
   if (!response.ok) {
@@ -74,5 +100,6 @@ export async function apiFetch<T>({
     return undefined as T;
   }
 
-  return response.json() as Promise<T>;
+  const data = await response.json();
+  return data as T;
 }

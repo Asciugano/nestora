@@ -2,6 +2,7 @@ import {
   createProperty,
   deleteProperty,
   getProperties,
+  getProperty,
   updateProperty,
 } from "@/lib/api/properties";
 import { CreatePropertyDTO, UpdatePropertyDTO } from "@repo/types";
@@ -10,14 +11,25 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 export const propertyKeys = {
   all: ["properties"] as const,
   lists: () => [...propertyKeys.all, "list"] as const,
+  list: (filters?: object) => [...propertyKeys.lists(), filters] as const,
   details: () => [...propertyKeys.all, "detail"] as const,
   detail: (id: string) => [...propertyKeys.details(), id] as const,
 };
+
+export function useProperty(propertyId: string) {
+  return useQuery({
+    queryKey: propertyKeys.detail(propertyId),
+    queryFn: () => getProperty(propertyId),
+    enabled: Boolean(propertyId),
+    select: (res) => res.property,
+  });
+}
 
 export function useProperties() {
   return useQuery({
     queryKey: propertyKeys.lists(),
     queryFn: getProperties,
+    select: (res) => res.data,
   });
 }
 
