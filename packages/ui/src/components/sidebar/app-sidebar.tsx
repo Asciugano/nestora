@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LucideIcon } from "lucide-react";
+import { ChevronsUpDown, LogIn, LucideIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +26,7 @@ import { Suspense } from "react";
 import AvatarSkeleton from "../skeletons/avatar-skeleton";
 import NavUser from "./nav-user";
 import { User } from "@repo/types";
+import { Button } from "../ui/button";
 
 export interface SidebarNavItem {
   title: string;
@@ -152,14 +153,23 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter className="gap-4">
-        <Suspense fallback={<AvatarSkeleton />}>
-          <NavUser
-            user={user}
-            isLoading={isAuthPending}
-            onSignOut={onSignOut}
-            items={navUserData}
-          />
-        </Suspense>
+        {!user ? (
+          <Button asChild className="flex w-full gap-5">
+            <a href="/auth/sign-in">
+              <LogIn />
+              Sign In
+            </a>
+          </Button>
+        ) : (
+          <Suspense fallback={<AvatarSkeleton />}>
+            <NavUser
+              user={user}
+              isLoading={isAuthPending}
+              onSignOut={onSignOut}
+              items={navUserData}
+            />
+          </Suspense>
+        )}
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

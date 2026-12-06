@@ -7,12 +7,13 @@ const SIGN_UP_PAGE = process.env.NEXT_PUBLIC_SIGN_UP_PAGE ?? "/auth/sign-up";
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_URL!;
 
 const publicRoutes = [SIGN_IN_PAGE, SIGN_UP_PAGE];
+const privateRoutes: string[] = [];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   const isPublicRoute = publicRoutes.includes(pathname);
-  const isDashboardRoute = pathname.startsWith("/dashboard");
+  const isPrivateRoute = privateRoutes.includes(pathname);
 
   // Legge il cookie Better Auth
   const cookie = req.headers.get("cookie");
@@ -43,7 +44,7 @@ export async function proxy(req: NextRequest) {
   }
 
   // Dashboard protetta
-  if (!isAuthenticated && isDashboardRoute) {
+  if (!isAuthenticated && isPrivateRoute) {
     const url = new URL(SIGN_IN_PAGE, req.url);
     url.searchParams.set("callbackUrl", pathname);
 
