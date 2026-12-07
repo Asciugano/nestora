@@ -1,12 +1,16 @@
 x 2026-12-03 2026-12-03 Implementare il sistema di scorrimento delle immagini per la property detail +nestora @features
 x 2026-12-06 2026-12-06 Sistemare le richieste per le proprie properties +nestora @fixes
 x 2026-12-06 2026-12-06 Fix image preview per l'image-uploader +nestora @fixes
-(B) 2026-12-06 Capire come fare l'auto refresh quando si aggiungono nuove properties o si modificano etc... +nestora @features
-(A) 2026-12-06 Implementare la conferma prima di eliminare le properties +nestora @fixes
-(A) 2026-12-06 Utilizzare gli skeleton per le properties +nestora @features
+(B) 2026-12-07 Conferma per creazione di property con alcuni campi null +nestora @features
+(A) 2026-12-07 Creare test + CI/CD Pipeline per git +nestora @tests @CI/CD
+x 2026-12-07 2026-12-06 Utilizzare gli skeleton per le properties +nestora @features
 x 2026-12-06 2026-12-06 sistemare il proxy (anche non autenticati posso accedere alle properties) +nestora @fixes
+(A) 2026-12-07 Iniziare a scrivere documentazione (BENE) +nestora @docs
+(B) 2026-12-07 Finire di sistemare l'edit form per le immagini +nestora @fixes
+(A) 2026-12-06 Implementare la conferma prima di eliminare le properties +nestora @fixes
 (A) 2026-12-07 Aggiungere pulsante per publicare la property +nestora @features
-(B) 2026-12-03 Aggiungere oauth +nestora @features
 (A) 2026-12-05 Implementare il seed del db +nestora @helper
 (A) 2026-12-03 Sistemare property card +nestora @fixes
 (A) 2026-12-03 implementare un debouncer per la ricerca +nestora @fixes
+(B) 2026-12-06 Capire come fare l'auto refresh quando si aggiungono nuove properties o si modificano etc... +nestora @features
+(B) 2026-12-03 Aggiungere oauth +nestora @features

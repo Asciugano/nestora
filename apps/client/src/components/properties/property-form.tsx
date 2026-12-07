@@ -21,6 +21,7 @@ import {
   type PropertyFormData,
   type Property,
   type PropertyType,
+  PropertyWithImages,
 } from "@repo/types";
 
 import { ApiError } from "@/lib/api/client";
@@ -100,7 +101,7 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-export function PropertyForm({ property }: { property?: Property }) {
+export function PropertyForm({ property }: { property?: PropertyWithImages }) {
   const router = useRouter();
 
   const isEditing = Boolean(property);
@@ -136,7 +137,9 @@ export function PropertyForm({ property }: { property?: Property }) {
     name: "description",
   });
 
+  // TODO: Mantere le immagini se gia presenti
   const [images, setImages] = useState<File[]>([]);
+  const [existingImages, setExistingImages] = useState(property?.images ?? []);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(
     null,
@@ -145,6 +148,8 @@ export function PropertyForm({ property }: { property?: Property }) {
   useEffect(() => {
     slugManuallyEdited.current = false;
     reset(getPropertyValues(property));
+    setImages([]);
+    setExistingImages(property?.images ?? []);
   }, [property, reset]);
 
   function handleNameChange(value: string) {
@@ -467,6 +472,8 @@ export function PropertyForm({ property }: { property?: Property }) {
         <PropertyImageUploader
           images={images}
           onChange={setImages}
+          existingImages={existingImages}
+          onExistingImagesChange={setExistingImages}
           disabled={isPending || isUploadingImages}
         />
       </section>

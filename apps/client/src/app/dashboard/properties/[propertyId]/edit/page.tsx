@@ -1,18 +1,16 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { ChevronRight, Loader2 } from "lucide-react";
 
 import { PropertyForm } from "@/components/properties/property-form";
 import { useProperty } from "@/hooks/use-properties";
 
-export default async function EditPropertyPage({
-  params,
-}: {
-  params: Promise<{ propertyId: string }>;
-}) {
-  const { propertyId } = await params;
+export default function EditPropertyPage() {
+  const params = useParams<{ propertyId: string }>();
 
-  const { data: property, isPending } = useProperty(propertyId);
+  const { data: property, isPending } = useProperty(params.propertyId);
 
   // TODO: Skeleton
   if (isPending) return <Loader2 className="animate-spin" />;

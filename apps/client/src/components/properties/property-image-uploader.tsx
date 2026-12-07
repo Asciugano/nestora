@@ -45,6 +45,35 @@ function ImagePreview({ file }: { file: File }) {
 interface PropertyImageUploaderProps {
   images: File[];
   onChange: (image: File[]) => void;
+
+  // TODO: Creare un tipo
+  existingImages: {
+    id: string;
+    url: string;
+    altText: string;
+    contentType: string | null;
+    sizeBytes: number;
+    width: number | null;
+    height: number | null;
+    isPrimary: boolean;
+    sortOrder: number;
+    expiresIn: number;
+  }[];
+  onExistingImagesChange: (
+    images: {
+      id: string;
+      url: string;
+      altText: string;
+      contentType: string | null;
+      sizeBytes: number;
+      width: number | null;
+      height: number | null;
+      isPrimary: boolean;
+      sortOrder: number;
+      expiresIn: number;
+    }[],
+  ) => void;
+
   disabled?: boolean;
   maxFiles?: number;
   maxSizeBytes?: number;
@@ -53,6 +82,10 @@ interface PropertyImageUploaderProps {
 export function PropertyImageUploader({
   images,
   onChange,
+
+  existingImages,
+  onExistingImagesChange,
+
   disabled = false,
   maxFiles = MAX_IMAGE_NUMBER,
   maxSizeBytes = MAX_IMAGE_SIZE_BYTES,
@@ -65,7 +98,8 @@ export function PropertyImageUploader({
     setError(null);
 
     const selectedFiles = Array.from(files);
-    const availableSlots = maxFiles - images.length;
+    const totalImages = images.length + existingImages.length;
+    const availableSlots = maxFiles - totalImages;
 
     if (availableSlots <= 0) {
       setError(`You can upload a maximum of ${maxFiles} images.`);
@@ -86,7 +120,10 @@ export function PropertyImageUploader({
         continue;
       }
 
-      if (images.length + validFiles.length >= maxFiles) {
+      if (
+        existingImages.length + images.length + validFiles.length >=
+        maxFiles
+      ) {
         errors.push(`You can upload a maximum of ${maxFiles} images.`);
       }
 
@@ -101,6 +138,10 @@ export function PropertyImageUploader({
 
   function removeImage(index: number) {
     onChange(images.filter((_, i) => i !== index));
+  }
+
+  function removeExistingImage(id: string) {
+    onExistingImagesChange(existingImages.filter((image) => image.id !== id));
   }
 
   function handleDrop(e: React.DragEvent<HTMLDivElement>) {
@@ -173,6 +214,49 @@ export function PropertyImageUploader({
         <p className="text-sm text-destructive" role="alert">
           {error}
         </p>
+      )}
+
+      {existingImages.length > 0 && (
+        <div className="space-y-3">
+          <p className="text-sm font-medium">
+            Existing images ({existingImages.length})
+          </p>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {existingImages.map((image) => (
+              <div key={image.id} className="group relative">
+                <div className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
+                  <Image
+                    src={image.url}
+                    alt={image.altText}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 1280px) 100vw, 1280px"
+                    className="object-cover"
+                  />
+                </div>
+
+                {image.isPrimary && (
+                  <span className="absolute bottom-2 left-2 rounded-md bg-background/90 px-2 py-1 text-xs font-medium shadow">
+                    Main image
+                  </span>
+                )}
+
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="icon"
+                  className="absolute right-2 top-2 size-7 rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                  disabled={disabled}
+                  onClick={() => removeExistingImage(image.id)}
+                  aria-label="Remove existing image"
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {images.length > 0 && (
