@@ -12,7 +12,9 @@ interface NavBarProps {
     label: string;
     icon: LucideIcon;
   }[];
-  user?: User;
+  user?: Omit<Partial<User>, "role"> & {
+    role?: User["role"] | null;
+  };
   onSignOut: () => void | Promise<void>;
 }
 

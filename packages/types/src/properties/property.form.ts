@@ -41,15 +41,21 @@ export const propertyFormSchema = z.object({
 
   phone: optionlFormText(30),
 
-  email: z.preprocess(
-    emptyToUndefined,
-    z.email("Insert a valid email").optional(),
-  ),
+  email: z
+    .string()
+    .transform((value) => {
+      const trimmed = value.trim();
+      return trimmed === "" ? undefined : trimmed;
+    })
+    .pipe(z.email("Insert a valid email").optional()),
 
-  website: z.preprocess(
-    emptyToUndefined,
-    z.url("Insert a valid URL").max(255).optional(),
-  ),
+  website: z
+    .string()
+    .transform((value) => {
+      const trimmed = value.trim();
+      return trimmed === "" ? undefined : trimmed;
+    })
+    .pipe(z.url("Insert a valid URL").max(255).optional()),
 });
 
 export type PropertyFormInput = z.input<typeof propertyFormSchema>;

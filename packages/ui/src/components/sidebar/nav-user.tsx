@@ -21,7 +21,9 @@ import AvatarSkeleton from "../skeletons/avatar-skeleton";
 import { User } from "@repo/types";
 
 interface NavUserProps {
-  user?: User;
+  user?: Omit<Partial<User>, "role"> & {
+    role?: User["role"] | null;
+  };
   isLoading?: boolean;
 
   onSignOut: () => void | Promise<void>;
@@ -69,7 +71,7 @@ export default function NavUser({
               <Avatar className="h-8 w-8 rounded-lg">
                 {user.image && <AvatarImage src={user.image} alt={user.name} />}
                 <AvatarFallback className="rounded-lg">
-                  {getInitials(user.name)}
+                  {getInitials(user.name!)}
                 </AvatarFallback>
               </Avatar>
 
@@ -93,7 +95,7 @@ export default function NavUser({
                     <AvatarImage src={user.image} alt={user.name} />
                   )}
                   <AvatarFallback className="rounded-lg">
-                    {getInitials(user.name)}
+                    {getInitials(user.name!)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">

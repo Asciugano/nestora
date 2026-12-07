@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 
-import { PageHeader } from "@repo/ui/components/header";
 import { PropertiesFilters } from "@/components/properties/properties-filters";
 import { PropertiesList } from "@/components/properties/properties-list";
-import { Building2, Loader2, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useProperties, useUserProperties } from "@/hooks/use-properties";
 import { PropertyCardSkeleton } from "@/components/skeletons/property-card-skeleton";
+import { useUserProperties } from "@/hooks/use-properties";
+import { PageHeader } from "@repo/ui/components/header";
+import { Building2, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function PropertiesPage() {
   const { isPending, data: properties } = useUserProperties();

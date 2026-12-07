@@ -7,6 +7,7 @@ import {
   HeadObjectCommand,
   HeadBucketCommand,
   CreateBucketCommand,
+  BucketLocationConstraint,
 } from "@aws-sdk/client-s3";
 
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
@@ -87,7 +88,7 @@ export class S3StorageProvider implements StorageProvider {
           ...(this.region !== "us-east-1"
             ? {
                 CreateBucketConfiguration: {
-                  LocationConstraint: this.region,
+                  LocationConstraint: this.region as BucketLocationConstraint,
                 },
               }
             : {}),

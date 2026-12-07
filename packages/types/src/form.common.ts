@@ -4,17 +4,23 @@ export const emptyToUndefined = (value: unknown) =>
   value === "" ? undefined : value;
 
 export function optionlFormText(maxLength: number = 5000) {
-  return z.preprocess(
-    emptyToUndefined,
-    z.string().trim().max(maxLength).optional(),
-  );
+  return z
+    .string()
+    .transform((value) => {
+      const trimmed = value.trim();
+      return trimmed === "" ? undefined : trimmed;
+    })
+    .pipe(z.string().max(maxLength).optional());
 }
 
 export function optionalFormNumber(min: number, max: number) {
-  return z.preprocess((value) => {
-    if (value === "" || value === undefined) return undefined;
-    return Number(value);
-  }, z.number().min(min).max(max).optional());
+  return z
+    .string()
+    .transform((value) => {
+      if (value.trim() === "") return undefined;
+      return Number(value);
+    })
+    .pipe(z.number().min(min).max(max).optional());
 }
 
 export const slugSchema = z

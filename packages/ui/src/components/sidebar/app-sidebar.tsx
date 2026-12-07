@@ -48,7 +48,9 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   logo?: string;
   brandName?: string;
 
-  user?: User;
+  user?: Omit<Partial<User>, "role"> & {
+    role?: User["role"] | null;
+  };
   onSignOut: () => void | Promise<void>;
   isAuthPending?: boolean;
 

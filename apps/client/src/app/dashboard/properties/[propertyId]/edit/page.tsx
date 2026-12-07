@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 
 import { PropertyForm } from "@/components/properties/property-form";
-import { properties } from "@/mock-data/properties";
+import { useProperty } from "@/hooks/use-properties";
 
 export default async function EditPropertyPage({
   params,
@@ -12,7 +12,10 @@ export default async function EditPropertyPage({
 }) {
   const { propertyId } = await params;
 
-  const property = properties.find((item) => item.id === propertyId);
+  const { data: property, isPending } = useProperty(propertyId);
+
+  // TODO: Skeleton
+  if (isPending) return <Loader2 className="animate-spin" />;
 
   if (!property) notFound();
 

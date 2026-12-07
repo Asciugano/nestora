@@ -305,7 +305,7 @@ export function PropertyForm({ property }: { property?: Property }) {
           <div className="flex justify-between gap-4">
             <FieldError message={errors.description?.message} />
             <p className="ml-auto text-xs text-muted-foreground">
-              {description?.length}/5000
+              {description?.length ?? 0}/5000
             </p>
           </div>
         </Field>

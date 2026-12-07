@@ -11,7 +11,6 @@ import {
   CalendarDays,
   ExternalLink,
   Globe,
-  Loader2,
   Mail,
   MapPin,
   Pencil,
@@ -29,14 +28,14 @@ import {
 import { Separator } from "@repo/ui/components/ui/separator";
 
 import { PropertyStatusBadge } from "@/components/properties/property-status";
-import { formatPropertyType } from "@/lib/property";
-import { authClient } from "@/lib/auth-client";
-import { ImageCarousel } from "@repo/ui/components/image-carousel";
-import { useDeleteProperty, useProperty } from "@/hooks/use-properties";
-import { useParams, useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { useMemo } from "react";
 import { PropertyDetailsSkeleton } from "@/components/skeletons/property-details-skeleton";
+import { useDeleteProperty, useProperty } from "@/hooks/use-properties";
+import { authClient } from "@/lib/auth-client";
+import { formatPropertyType } from "@/lib/property";
+import { ImageCarousel } from "@repo/ui/components/image-carousel";
+import { useParams, useRouter } from "next/navigation";
+import { useMemo } from "react";
+import { toast } from "sonner";
 
 export default function PropertyDetailsPage() {
   const { mutateAsync: deletePropertyMutationAsync } = useDeleteProperty();
