@@ -47,12 +47,12 @@ export function AppSidebar() {
               {
                 title: "Manage",
                 icon: SquarePen,
-                url: "/dashboard/properties",
+                url: "/dashboard/properties/manage",
               },
               {
-                title: "View",
+                title: "Discover",
                 icon: Eye,
-                url: "/dashboard/properties",
+                url: "/dashboard/properties/discover",
               },
             ],
             icon: Building2,

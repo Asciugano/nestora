@@ -1,7 +1,7 @@
 import { Building2 } from "lucide-react";
 
 import { PropertyCard } from "./property-card";
-import { Property, PropertyWithImages } from "@repo/types";
+import { PropertyWithImages } from "@repo/types";
 
 export function PropertiesList({
   properties,

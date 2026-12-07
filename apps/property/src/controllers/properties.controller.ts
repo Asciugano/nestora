@@ -184,22 +184,27 @@ export async function getProperties(
     const { sort, slug, search, limit, page } = validation.data;
 
     const where: Prisma.PropertyWhereInput = {
-      OR: [
-        {
-          status: "PUBLISHED",
-        },
-        {
-          ownerId: req.auth?.userId,
-        },
-        {
-          members: {
-            some: {
-              userId: req.auth?.userId,
-              role: { in: ["ADMIN", "MANAGER"] },
+      status: "PUBLISHED",
+
+      ...(req.auth?.userId && {
+        NOT: {
+          OR: [
+            {
+              ownerId: req.auth.userId,
             },
-          },
+            {
+              members: {
+                some: {
+                  userId: req.auth.userId,
+                  role: {
+                    in: ["ADMIN", "MANAGER"],
+                  },
+                },
+              },
+            },
+          ],
         },
-      ],
+      }),
       ...(slug && { slug }),
       ...(search && {
         name: {

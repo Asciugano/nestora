@@ -8,6 +8,7 @@ import { PropertiesList } from "@/components/properties/properties-list";
 import { Building2, Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useProperties, useUserProperties } from "@/hooks/use-properties";
+import { PropertyCardSkeleton } from "@/components/skeletons/property-card-skeleton";
 
 export default function PropertiesPage() {
   const { isPending, data: properties } = useUserProperties();
@@ -34,9 +35,6 @@ export default function PropertiesPage() {
 
   const router = useRouter();
 
-  // TODO: skeleton
-  if (isPending) return <Loader2 className="animate-spin" />;
-
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 p-6 lg:p-10">
       <PageHeader
@@ -62,7 +60,15 @@ export default function PropertiesPage() {
           onStatusChange={setStatus}
         />
 
-        <PropertiesList properties={filteredProperties} />
+        {isPending ? (
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <PropertyCardSkeleton key={index} />
+            ))}
+          </div>
+        ) : (
+          <PropertiesList properties={filteredProperties} />
+        )}
       </section>
     </div>
   );

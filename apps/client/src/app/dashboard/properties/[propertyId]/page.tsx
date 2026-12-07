@@ -36,6 +36,7 @@ import { useDeleteProperty, useProperty } from "@/hooks/use-properties";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useMemo } from "react";
+import { PropertyDetailsSkeleton } from "@/components/skeletons/property-details-skeleton";
 
 export default function PropertyDetailsPage() {
   const { mutateAsync: deletePropertyMutationAsync } = useDeleteProperty();
@@ -63,9 +64,7 @@ export default function PropertyDetailsPage() {
     [property?.images],
   );
 
-  if (isPending)
-    // TODO: skeleton
-    return <Loader2 className="animate-spin" />;
+  if (isPending) return <PropertyDetailsSkeleton />;
 
   if (isError || !property)
     return (
@@ -176,16 +175,14 @@ export default function PropertyDetailsPage() {
             <CardContent className="space-y-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <p className="text-sm text-muted-foreground">Property type</p>
+                  <p className="text-sm text-muted-foreground">Type</p>
                   <p className="mt-1 font-medium">
                     {formatPropertyType(property.type)}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-sm text-muted-foreground">
-                    Property status
-                  </p>
+                  <p className="text-sm text-muted-foreground">Status</p>
                   <div className="mt-1">
                     <PropertyStatusBadge status={property.status} />
                   </div>

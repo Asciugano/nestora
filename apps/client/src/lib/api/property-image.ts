@@ -39,12 +39,6 @@ export async function uploadPropertyImage(
     body: file,
   });
 
-  console.log("Storage upload: ", {
-    url: uploadData.upload.url,
-    status: uploadResponse.status,
-    ok: uploadResponse.ok,
-  });
-
   if (!uploadResponse.ok)
     throw new Error(`Failed to upload ${file.name}: ${uploadResponse.status}`);
 
