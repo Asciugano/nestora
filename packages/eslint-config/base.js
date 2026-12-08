@@ -1,40 +1,35 @@
-import babelParser from "@babel/eslint-parser";
 import js from "@eslint/js";
-import eslintConfigPrettier from "eslint-config-prettier";
-import turboPlugin from "eslint-plugin-turbo";
-import onlyWarn from "eslint-plugin-only-warn";
+import tsParser from "@typescript-eslint/parser";
+import tsPlugin from "@typescript-eslint/eslint-plugin";
 
-/**
- * A shared ESLint configuration for the repository.
- *
- * @type {import("eslint").Linter.Config[]}
- * */
-export const config = [
+export default [
   js.configs.recommended,
-  eslintConfigPrettier,
+
   {
+    files: ["**/*.{js,mjs,cjs,ts,tsx}"],
     languageOptions: {
-      parser: babelParser,
+      parser: tsParser,
       parserOptions: {
-        requireConfigFile: false,
-        babelOptions: {
-          presets: ["@babel/preset-typescript"],
+        ecmaVersion: "latest",
+        sourceType: "module",
+        ecmaFeatures: {
+          jsx: true,
         },
       },
     },
     plugins: {
-      turbo: turboPlugin,
+      "@typescript-eslint": tsPlugin,
     },
     rules: {
-      "turbo/no-undeclared-env-vars": "warn",
+      ...tsPlugin.configs.recommended.rules,
     },
   },
+
+  // TypeScript gestisce già la verifica dei nomi e dei tipi.
   {
-    plugins: {
-      onlyWarn,
+    files: ["**/*.{ts,tsx}"],
+    rules: {
+      "no-undef": "off",
     },
-  },
-  {
-    ignores: ["dist/**"],
   },
 ];

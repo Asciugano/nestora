@@ -18,7 +18,7 @@ import {
 } from "@repo/ui/components/ui/field";
 import { cn } from "@repo/ui/lib/utils";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 type OAuthProvider = (typeof providers)[number]["id"];
@@ -42,7 +42,10 @@ export function SignUpForm({
     },
   });
 
-  const password = form.watch("password");
+  const password = useWatch({
+    control: form.control,
+    name: "password",
+  });
 
   async function onOAuthSignIn(provider: OAuthProvider) {
     setLoadingProvider(provider);
