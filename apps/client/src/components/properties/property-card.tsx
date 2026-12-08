@@ -30,10 +30,7 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property }: PropertyCardProps) {
   const { data: session } = authClient.useSession();
-  let user = null;
-  if (!session) user = null;
-
-  user = session?.user;
+  const user = session?.user;
 
   const router = useRouter();
 

@@ -96,8 +96,12 @@ jobs:
       - name: Lint
         run: pnpm turbo run lint
 
-      # TypeScript
-      - name: Typecheck
+      - name: Generate Next.js types
+        run: |
+          pnpm --filter admin exec next typegen
+          pnpm --filter client exec next typegen
+
+      - name: Check types
         run: pnpm turbo run check-types
 
       # Tests with coverage

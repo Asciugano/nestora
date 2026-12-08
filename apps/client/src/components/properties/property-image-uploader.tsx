@@ -22,10 +22,20 @@ function ImagePreview({ file }: { file: File }) {
   const [preview, setPreview] = useState("");
 
   useEffect(() => {
-    const url = URL.createObjectURL(file);
-    setPreview(url);
+    const reader = new FileReader();
+    let cancelled = false;
 
-    return () => URL.revokeObjectURL(url);
+    reader.onload = () => {
+      if (!cancelled && typeof reader.result === "string")
+        setPreview(reader.result);
+    };
+
+    reader.readAsDataURL(file);
+
+    return () => {
+      cancelled = true;
+      if (reader.readyState == FileReader.LOADING) reader.abort();
+    };
   }, [file]);
 
   if (!preview) return null;

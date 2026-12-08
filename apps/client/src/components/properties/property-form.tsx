@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -21,7 +21,7 @@ import {
   type PropertyFormData,
   type Property,
   type PropertyType,
-  PropertyWithImages,
+  type PropertyWithImages,
 } from "@repo/types";
 
 import { ApiError } from "@/lib/api/client";
@@ -55,6 +55,10 @@ const defaultValues: PropertyFormInput = {
   email: "",
   website: "",
 };
+
+interface PropertyFormProps {
+  property?: PropertyWithImages;
+}
 
 function generateSlug(value: string): string {
   return value
@@ -101,7 +105,13 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-export function PropertyForm({ property }: { property?: PropertyWithImages }) {
+export function PropertyForm({ property }: PropertyFormProps) {
+  return (
+    <PropertyFormContent key={property?.id ?? "new"} property={property} />
+  );
+}
+
+function PropertyFormContent({ property }: PropertyFormProps) {
   const router = useRouter();
 
   const isEditing = Boolean(property);
@@ -123,13 +133,8 @@ export function PropertyForm({ property }: { property?: PropertyWithImages }) {
     formState: { errors, isDirty },
   } = useForm<PropertyFormInput, unknown, PropertyFormData>({
     resolver: zodResolver(propertyFormSchema),
-    defaultValues,
+    defaultValues: getPropertyValues(property),
     mode: "onBlur",
-  });
-
-  const name = useWatch({
-    control,
-    name: "name",
   });
 
   const description = useWatch({
@@ -137,20 +142,12 @@ export function PropertyForm({ property }: { property?: PropertyWithImages }) {
     name: "description",
   });
 
-  // TODO: Mantere le immagini se gia presenti
   const [images, setImages] = useState<File[]>([]);
   const [existingImages, setExistingImages] = useState(property?.images ?? []);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(
     null,
   );
-
-  useEffect(() => {
-    slugManuallyEdited.current = false;
-    reset(getPropertyValues(property));
-    setImages([]);
-    setExistingImages(property?.images ?? []);
-  }, [property, reset]);
 
   function handleNameChange(value: string) {
     if (!slugManuallyEdited.current) {
@@ -181,9 +178,10 @@ export function PropertyForm({ property }: { property?: PropertyWithImages }) {
 
     const promise = (async () => {
       let propertyId = property?.id ?? createdPropertyId;
+
       if (propertyId) {
-        updateMutation.mutateAsync({
-          propertyId: propertyId,
+        await updateMutation.mutateAsync({
+          propertyId,
           data: payload,
         });
       } else {
@@ -195,15 +193,17 @@ export function PropertyForm({ property }: { property?: PropertyWithImages }) {
 
       if (images.length > 0) {
         setIsUploadingImages(true);
+
         try {
           await uploadPropertyImages(propertyId, images);
         } finally {
           setIsUploadingImages(false);
         }
-
-        return propertyId;
       }
+
+      return propertyId;
     })();
+
     toast.promise(promise, {
       loading: isEditing ? "Updating property..." : "Creating property...",
       success: isEditing
