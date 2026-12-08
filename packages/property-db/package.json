@@ -9,6 +9,7 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
+    "db:deploy": "prisma migrate deploy",
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {

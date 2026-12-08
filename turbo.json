@@ -1,32 +1,61 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
+
+  "globalEnv": ["DATABASE_URL", "NODE_ENV"],
+
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"],
-      "env": ["DATABASE_URL"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
+
     "lint": {
       "dependsOn": ["^lint"]
     },
+
     "check-types": {
       "dependsOn": ["^check-types"]
     },
+
     "dev": {
       "cache": false,
       "persistent": true
     },
+
     "db:generate": {
       "cache": false
     },
+
     "db:migrate": {
+      "cache": false
+    },
+
+    "db:deploy": {
+      "cache": false
+    },
+
+    "test": {
+      "cache": false
+    },
+
+    "test:unit": {
+      "cache": true
+    },
+
+    "test:integration": {
+      "cache": false
+    },
+
+    "test:watch": {
       "cache": false,
       "persistent": true
     },
-    "db:deploy": {
-      "cache": false
+
+    "test:coverage": {
+      "cache": false,
+      "outputs": ["coverage/**"]
     }
   }
 }
